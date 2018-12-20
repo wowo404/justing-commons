@@ -1,0 +1,150 @@
+package org.justing.commons.util;
+
+import org.apache.http.HttpEntity;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.config.Registry;
+import org.apache.http.config.RegistryBuilder;
+import org.apache.http.conn.socket.ConnectionSocketFactory;
+import org.apache.http.conn.socket.PlainConnectionSocketFactory;
+import org.apache.http.conn.ssl.NoopHostnameVerifier;
+import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.ssl.SSLContextBuilder;
+import org.apache.http.ssl.TrustStrategy;
+import org.apache.http.util.EntityUtils;
+import org.justing.commons.exception.GenericException;
+
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.SSLContext;
+import java.nio.charset.Charset;
+import java.security.KeyManagementException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * httpClient工具，https情况下接受未信任的证书
+ */
+public class HttpClientUtil {
+
+    private static final String CHARSET_GBK = "UTF-8";
+    private static CloseableHttpClient httpClient;
+
+    public static String postJSON(String url, String json, String charset){
+        if (null == charset) charset = CHARSET_GBK;
+        HttpEntity httpEntity = new StringEntity(json, charset);
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Content-Type", "application/json");
+        headers.put("Accept", "application/json, */*");
+        return post(url, httpEntity, Charset.forName(charset), headers);
+    }
+
+    public static String postForm(String url, Map<String, String> params, String charset){
+        if (null == charset) charset = CHARSET_GBK;
+        List<NameValuePair> formParams = new ArrayList<>();
+        for (Map.Entry<String, String> entry : params.entrySet()) {
+            formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
+        }
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
+        headers.put("Accept", "application/json, */*");
+        HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
+        return post(url, formEntity, Charset.forName(charset), headers);
+    }
+
+    public static String postXML(String url, String params, String charset){
+        if (null == charset) charset = CHARSET_GBK;
+        HttpEntity httpEntity = new StringEntity(params, charset);
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Content-Type", "application/x-fox");
+        headers.put("connection", "close");
+        headers.put("user-agent", "gSOAP/2.7");
+        headers.put("dont_redispatch", "1");
+        return post(url, httpEntity, Charset.forName(charset), headers);
+    }
+
+    public static String post(String url, HttpEntity httpEntity, Charset charset, Map<String, String> headers){
+        try {
+            if (null == httpClient) {
+                httpClient = acceptsUntrustedCertsHttpClient();
+            }
+            HttpPost httpPost = new HttpPost(url);
+            if (null != headers) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    httpPost.addHeader(entry.getKey(), entry.getValue());
+                }
+            }
+            httpPost.setEntity(httpEntity);
+            httpPost.setConfig(RequestConfig.copy(createRequestConfig()).build());
+            CloseableHttpResponse response = httpClient.execute(httpPost);
+            return EntityUtils.toString(response.getEntity(), charset);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new GenericException(e);
+        }
+    }
+
+    /**
+     * 创建忽略untrusted https的httpClient，使用PoolingHttpClientConnectionManager
+     */
+    public static CloseableHttpClient acceptsUntrustedCertsHttpClient()
+            throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
+        HttpClientBuilder b = HttpClientBuilder.create();
+
+        // setup a Trust Strategy that allows all certificates.
+        SSLContext sslContext = new SSLContextBuilder().loadTrustMaterial(null, new TrustStrategy() {
+            public boolean isTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
+                return true;
+            }
+        }).build();
+        b.setSSLContext(sslContext);
+
+        // don't check Hostnames, either.
+        // -- use SSLConnectionSocketFactory.getDefaultHostnameVerifier(), if
+        // you don't want to weaken
+        HostnameVerifier hostnameVerifier = NoopHostnameVerifier.INSTANCE;
+
+        // here's the special part:
+        // -- need to create an SSL Socket Factory, to use our weakened "trust strategy";
+        // -- and create a Registry, to register it.
+        SSLConnectionSocketFactory sslSocketFactory = new SSLConnectionSocketFactory(sslContext, hostnameVerifier);
+        Registry<ConnectionSocketFactory> socketFactoryRegistry = RegistryBuilder.<ConnectionSocketFactory>create()
+                .register("http", PlainConnectionSocketFactory.getSocketFactory())
+                .register("https", sslSocketFactory)
+                .build();
+
+        // now, we create connection-manager using our Registry.
+        // -- allows multi-threaded use
+        PoolingHttpClientConnectionManager connMgr = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
+        connMgr.setMaxTotal(200);//整个连接池的最大连接数，默认是20
+        connMgr.setDefaultMaxPerRoute(20);//每个route的默认连接数，默认是2
+        //validateAfterInactivity 空闲永久连接检查间隔，这个牵扯的还比较多
+        //官方推荐使用这个来检查永久链接的可用性，而不推荐每次请求的时候才去检查
+        connMgr.setValidateAfterInactivity(2000);
+        b.setConnectionManager(connMgr);
+
+        // finally, build the HttpClient;
+        // -- done!
+        CloseableHttpClient client = b.setDefaultRequestConfig(createRequestConfig()).build();
+
+        return client;
+    }
+
+    private static RequestConfig createRequestConfig(){
+        return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
+    }
+
+}
