@@ -17,3 +17,6 @@ hs_err_pid*
 
 # generated files
 target/
+
+#finder file
+.DS_STORE
