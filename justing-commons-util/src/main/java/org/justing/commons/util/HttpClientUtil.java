@@ -1,10 +1,13 @@
 package org.justing.commons.util;
 
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpStatus;
 import org.apache.http.NameValuePair;
+import org.apache.http.StatusLine;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.config.Registry;
 import org.apache.http.config.RegistryBuilder;
@@ -13,6 +16,7 @@ import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
@@ -24,6 +28,10 @@ import org.justing.commons.exception.GenericException;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.SSLContext;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.charset.Charset;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
@@ -40,11 +48,11 @@ import java.util.Map;
  */
 public class HttpClientUtil {
 
-    private static final String CHARSET_GBK = "UTF-8";
+    private static final String DEFAULT_CHARSET = "UTF-8";
     private static CloseableHttpClient httpClient;
 
     public static String postJSON(String url, String json, String charset){
-        if (null == charset) charset = CHARSET_GBK;
+        if (null == charset) charset = DEFAULT_CHARSET;
         HttpEntity httpEntity = new StringEntity(json, charset);
         Map<String, String> headers = new HashMap<>();
         headers.put("Content-Type", "application/json");
@@ -53,7 +61,7 @@ public class HttpClientUtil {
     }
 
     public static String postForm(String url, Map<String, String> params, String charset){
-        if (null == charset) charset = CHARSET_GBK;
+        if (null == charset) charset = DEFAULT_CHARSET;
         List<NameValuePair> formParams = new ArrayList<>();
         for (Map.Entry<String, String> entry : params.entrySet()) {
             formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
@@ -66,7 +74,7 @@ public class HttpClientUtil {
     }
 
     public static String postXML(String url, String params, String charset){
-        if (null == charset) charset = CHARSET_GBK;
+        if (null == charset) charset = DEFAULT_CHARSET;
         HttpEntity httpEntity = new StringEntity(params, charset);
         Map<String, String> headers = new HashMap<>();
         headers.put("Content-Type", "application/x-fox");
@@ -95,6 +103,66 @@ public class HttpClientUtil {
             e.printStackTrace();
             throw new GenericException(e);
         }
+    }
+
+    public static boolean downloadFile(String url, String path, Map<String, String> headers){
+        FileOutputStream fos = null;
+        BufferedOutputStream bos = null;
+        HttpGet httpGet = null;
+        try {
+            if (null == httpClient) {
+                httpClient = acceptsUntrustedCertsHttpClient();
+            }
+            httpGet = new HttpGet(url);
+            if (null != headers) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    httpGet.addHeader(entry.getKey(), entry.getValue());
+                }
+            }
+            CloseableHttpResponse response = httpClient.execute(httpGet);
+            StatusLine statusLine = response.getStatusLine();
+            if (null != statusLine && statusLine.getStatusCode() == HttpStatus.SC_OK) {
+                fos = new FileOutputStream(path);
+                bos = new BufferedOutputStream(fos);
+                response.getEntity().writeTo(bos);
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new GenericException(e);
+        } finally {
+            if (null != httpGet) {
+                httpGet.releaseConnection();
+            }
+            try {
+                if (null != bos) {
+                    bos.close();
+                }
+                if (null != fos) {
+                    fos.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                //do nothing
+            }
+        }
+        return false;
+    }
+
+    public static String uploadFile(String url, String filePath, Map<String, String> params, Map<String, String> headers, String charset){
+        if (null == charset) charset = DEFAULT_CHARSET;
+        List<NameValuePair> formParams = new ArrayList<>();
+        for (Map.Entry<String, String> entry : params.entrySet()) {
+            formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
+        }
+        //builder会自动创建Content-Type
+        MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+        builder.addBinaryBody("file", new File(filePath));
+        for(Map.Entry<String, String> entry: params.entrySet()){
+            builder.addTextBody(entry.getKey(), entry.getValue());
+        }
+        HttpEntity fileEntity = builder.build();
+        return post(url, fileEntity, Charset.forName(charset), headers);
     }
 
     /**
