@@ -1,7 +1,11 @@
 package org.justing.commons.util;
 
+import org.justing.commons.exception.GenericException;
+
+import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
 /**
@@ -14,16 +18,24 @@ public class MD5 {
     public static final String ALGORITHM = "MD5";
     public static final String CHARSET = "UTF-8";
 
-    public static String encrypt(String content) throws Exception {
-        //信息摘要是安全的单向哈希函数，它接收任意大小的数据，并输出固定长度的哈希值
-        MessageDigest messageDigest = MessageDigest.getInstance(ALGORITHM);
-        //MessageDigest对象通过使用 update方法处理数据， 使用指定的byte数组更新摘要
-        ByteBuffer buffer = ByteBuffer.wrap(content.getBytes(CHARSET));
-        messageDigest.update(buffer);
-        // 摘要更新之后，通过调用digest（）执行哈希计算，获得密文
-        byte[] digest = messageDigest.digest();
-        // 把密文转换成十六进制的字符串形式
-        return Base64.getEncoder().encodeToString(digest);
+    public static String encrypt(String content) {
+        try {
+            //信息摘要是安全的单向哈希函数，它接收任意大小的数据，并输出固定长度的哈希值
+            MessageDigest messageDigest = MessageDigest.getInstance(ALGORITHM);
+            //MessageDigest对象通过使用 update方法处理数据， 使用指定的byte数组更新摘要
+            ByteBuffer buffer = ByteBuffer.wrap(content.getBytes(CHARSET));
+            messageDigest.update(buffer);
+            // 摘要更新之后，通过调用digest（）执行哈希计算，获得密文
+            byte[] digest = messageDigest.digest();
+            // 把密文转换成十六进制的字符串形式
+            return Base64.getEncoder().encodeToString(digest);
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+            throw new GenericException(e);
+        } catch (UnsupportedEncodingException e) {
+            e.printStackTrace();
+            throw new GenericException(e);
+        }
     }
 
 }
