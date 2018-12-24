@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * aes
  */
-public class AESUtil {
+public class AES {
     /**
      * 密钥算法
      */
