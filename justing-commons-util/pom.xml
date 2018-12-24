@@ -11,16 +11,20 @@
     </parent>
     <artifactId>justing-commons-util</artifactId>
 
+    <properties>
+        <httpcomponents.version>4.5.5</httpcomponents.version>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpclient</artifactId>
-            <version>4.5.5</version>
+            <version>${httpcomponents.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpmime</artifactId>
-            <version>4.5.5</version>
+            <version>${httpcomponents.version}</version>
         </dependency>
     </dependencies>
 
