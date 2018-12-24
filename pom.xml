@@ -67,4 +67,15 @@
         </pluginManagement>
     </build>
 
+    <distributionManagement>
+        <snapshotRepository>
+            <id>myNexus-snapshots</id>
+            <url>http://47.99.217.240:8081/repository/maven-snapshots/</url>
+        </snapshotRepository>
+        <repository>
+            <id>myNexus-releases</id>
+            <url>http://47.99.217.240:8081/repository/maven-releases/</url>
+        </repository>
+    </distributionManagement>
+
 </project>
