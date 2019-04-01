@@ -13,6 +13,7 @@
     	<module>justing-commons-util</module>
         <module>justing-commons-web</module>
         <module>justing-commons-validation</module>
+        <module>justing-commons-bean</module>
     </modules>
 
     <properties>

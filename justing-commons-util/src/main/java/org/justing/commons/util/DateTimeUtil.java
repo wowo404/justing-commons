@@ -161,31 +161,6 @@ public final class DateTimeUtil {
     }
 
     /**
-     * 获取标准的时间,格式为"yyyy-mm-dd"，去除param中的时分秒和毫秒信息<br>
-     * 如果输入参数为null,则返回null<br>
-     * <br>
-     * 输入参数不会被修改,返回的是新的对象
-     *
-     * @param param
-     * @return
-     * @author michael.yangf
-     */
-    public static Date getStandardDate(Date param) {
-        if (null == param) {
-            return null;
-        }
-
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(param);
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-
-        return calendar.getTime();
-    }
-
-    /**
      * 按分钟偏移,计算source指定日期的minutes分钟后的日期
      */
     public static Date addMinutes(Date srcDate, int minutes) {
