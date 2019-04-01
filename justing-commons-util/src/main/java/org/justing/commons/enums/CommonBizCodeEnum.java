@@ -1,6 +1,9 @@
 package org.justing.commons.enums;
 
 /**
+ * WARN:因为枚举类不能扩展的原因，如果正式项目中要用，则把此类、GenericException类、GenericResult类拷贝出去再用
+ * 分别重命名为：BizCodeEnum,BizException,BizResult
+ *
  * 错误信息enum
  *
  * @author liuzhangsheng

@@ -1,6 +1,5 @@
 package org.justing.commons.util;
 
-import org.justing.commons.enums.CommonBizCodeEnum;
 import org.justing.commons.exception.GenericException;
 
 import java.net.*;
@@ -23,7 +22,7 @@ public class IPServerUtil {
                 localIP = InetAddress.getLocalHost().getHostAddress();
             } catch (UnknownHostException e) {
                 e.printStackTrace();
-                throw new GenericException(CommonBizCodeEnum.INTERNET_ERROR);
+                throw new GenericException("000036", "未知的网络错误");
             }
             if (localIP != null) {
                 return localIP;
@@ -34,7 +33,7 @@ public class IPServerUtil {
                 return ip;
             }
         }
-        throw new GenericException(CommonBizCodeEnum.INTERNET_ERROR);
+        throw new GenericException("000036", "未知的网络错误");
     }
     /**
      * 根据网络接口获取IP地址
@@ -59,9 +58,9 @@ public class IPServerUtil {
             }
         } catch (SocketException e) {
             e.printStackTrace();
-            throw new GenericException(CommonBizCodeEnum.INTERNET_ERROR);
+            throw new GenericException("000036", "未知的网络错误");
         }
-        throw new GenericException(CommonBizCodeEnum.INTERNET_ERROR);
+        throw new GenericException("000036", "未知的网络错误");
     }
 
 }
