@@ -77,9 +77,9 @@ public class WebUtil {
             }
         } else if (user.contains("chrome")) {
             browser = (userAgent.substring(userAgent.indexOf("Chrome")).split(" ")[0]).replace("/", "-");
-        } else if ((user.indexOf("mozilla/7.0") > -1) || (user.indexOf("netscape6") != -1)
-                || (user.indexOf("mozilla/4.7") != -1) || (user.indexOf("mozilla/4.78") != -1)
-                || (user.indexOf("mozilla/4.08") != -1) || (user.indexOf("mozilla/3") != -1)) {
+        } else if (user.contains("mozilla/7.0") || user.contains("netscape6")
+                || user.contains("mozilla/4.7") || user.contains("mozilla/4.78")
+                || user.contains("mozilla/4.08") || user.contains("mozilla/3")) {
             browser = "Netscape-?";
         } else if (user.contains("firefox")) {
             browser = (userAgent.substring(userAgent.indexOf("Firefox")).split(" ")[0]).replace("/", "-");
