@@ -96,8 +96,8 @@ public class WebUtil {
         return map;
     }
 
-    public String getLocalAddr(HttpServletRequest request) {
-        StringBuffer url = new StringBuffer();
+    public static String getLocalAddress(HttpServletRequest request) {
+        StringBuilder url = new StringBuilder();
         String scheme = request.getScheme();
         url.append(scheme);
         url.append("://");
@@ -106,7 +106,7 @@ public class WebUtil {
         if (port < 0)
             port = 80;
         if ((scheme.equals("http") && (port != 80)) || (scheme.equals("https") && (port != 443)))
-            url.append(":" + port);
+            url.append(":").append(port);
         url.append(request.getContextPath());
         return url.toString();
     }
