@@ -1,4 +1,4 @@
-package org.justing.commons.web;
+package org.justing.commons.web.filter;
 
 /**
  * cors filter
