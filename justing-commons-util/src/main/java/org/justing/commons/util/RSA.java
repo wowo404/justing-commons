@@ -47,6 +47,7 @@ public class RSA {
 	private static final String ALGORITHM = "RSA";
 	/**
 	 * 签名算法
+	 * 标准名称见文档：https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html
 	 */
 	public static final String SIGNATURE_ALGORITHM = "SHA1WithRSA";
 	private static final int ENCRYPT_SEGMENT_SIZE = 245;
@@ -95,8 +96,7 @@ public class RSA {
 	public static PublicKey getPublicKey(String publicKeyBase64) throws InvalidKeySpecException, NoSuchAlgorithmException {
 		KeyFactory keyFactory = KeyFactory.getInstance(ALGORITHM);
 		X509EncodedKeySpec x509EncodedKeySpec = new X509EncodedKeySpec(Base64.getDecoder().decode(publicKeyBase64));
-		PublicKey publicKey = keyFactory.generatePublic(x509EncodedKeySpec);
-		return publicKey;
+		return keyFactory.generatePublic(x509EncodedKeySpec);
 	}
 
 	/**
@@ -110,8 +110,7 @@ public class RSA {
 	public static PrivateKey getPrivateKey(String privateKeyBase64) throws NoSuchAlgorithmException, InvalidKeySpecException {
 		KeyFactory keyFactory = KeyFactory.getInstance(ALGORITHM);
 		PKCS8EncodedKeySpec pkcs8EncodedKeySpec = new PKCS8EncodedKeySpec(Base64.getDecoder().decode(privateKeyBase64));
-		PrivateKey privateKey = keyFactory.generatePrivate(pkcs8EncodedKeySpec);
-		return privateKey;
+		return keyFactory.generatePrivate(pkcs8EncodedKeySpec);
 	}
 
 	/**
@@ -154,7 +153,7 @@ public class RSA {
     }
 
     public static byte[] encryptToByte(byte[] data, String publicKeyBase64, int segmentSize){
-        PublicKey publicKey = null;
+        PublicKey publicKey;
         try {
             publicKey = getPublicKey(publicKeyBase64);
             return encrypt(data, publicKey, segmentSize);
@@ -177,8 +176,7 @@ public class RSA {
 	 */
 	private static byte[] encrypt(byte[] data, Key key, int segmentSize) throws Exception {
 		// Cipher负责完成加密或解密工作，基于RSA
-        Cipher cipher = null;
-        cipher = Cipher.getInstance(ALGORITHM);
+        Cipher cipher = Cipher.getInstance(ALGORITHM);
         // 根据公钥，对Cipher对象进行初始化
         cipher.init(Cipher.ENCRYPT_MODE, key);
         byte[] resultBytes;
@@ -279,7 +277,7 @@ public class RSA {
 		Cipher deCipher = Cipher.getInstance(ALGORITHM);
 		// 根据公钥，对Cipher对象进行初始化
 		deCipher.init(Cipher.DECRYPT_MODE, key);
-		byte[] decBytes = null;// deCipher.doFinal(srcBytes);
+		byte[] decBytes;// deCipher.doFinal(srcBytes);
 		if (segmentSize > 0)
 			decBytes = cipherDoFinal(deCipher, srcBytes, segmentSize); // 分段加密
 		else
@@ -289,16 +287,20 @@ public class RSA {
 	}
 
 	/**
-	 * <p>用私钥对信息生成数字签名</p>
+	 * <p>用私钥对信息生成数字签名，签名算法使用SHA1withRSA</p>
 	 *
 	 * @param data       已加密数据
 	 * @param privateKey 私钥(BASE64编码)
-	 * @return
+	 * @return base64编码后的字符串
 	 */
 	public static String sign(byte[] data, String privateKey) {
+		return sign(data, privateKey, SIGNATURE_ALGORITHM);
+	}
+
+	public static String sign(byte[] data, String privateKey, String signatureAlgorithm){
 		try {
 			PrivateKey privateK = getPrivateKey(privateKey);
-			Signature signature = Signature.getInstance(SIGNATURE_ALGORITHM);
+			Signature signature = Signature.getInstance(signatureAlgorithm);
 			signature.initSign(privateK);
 			signature.update(data);
 			return Base64.getEncoder().encodeToString(signature.sign());
@@ -309,7 +311,7 @@ public class RSA {
 	}
 
 	/**
-	 * <p>校验数字签名</p>
+	 * <p>校验数字签名，签名算法使用SHA1withRSA</p>
 	 *
 	 * @param data      已加密数据
 	 * @param publicKey 公钥(BASE64编码)
@@ -317,9 +319,13 @@ public class RSA {
 	 * @return
 	 */
 	public static boolean verify(byte[] data, String publicKey, String sign) {
+		return verify(data, publicKey, sign, SIGNATURE_ALGORITHM);
+	}
+
+	public static boolean verify(byte[] data, String publicKey, String sign, String signatureAlgorithm) {
 		try {
 			PublicKey publicK = getPublicKey(publicKey);
-			Signature signature = Signature.getInstance(SIGNATURE_ALGORITHM);
+			Signature signature = Signature.getInstance(signatureAlgorithm);
 			signature.initVerify(publicK);
 			signature.update(data);
 			return signature.verify(Base64.getDecoder().decode(sign));
