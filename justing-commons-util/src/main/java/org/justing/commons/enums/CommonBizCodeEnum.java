@@ -46,7 +46,9 @@ public enum CommonBizCodeEnum {
     HTTP_REQUEST_METHOD_ERROR("000033", "不支持的http请求方法"),
     UNSUPPORTED_MEDIA_TYPE("000034", "不支持的请求内容格式"),
     NOT_VALID_ID("000035", "无效的ID"),
-    INTERNET_ERROR("000036", "未知的网络错误");
+    INTERNET_ERROR("000036", "未知的网络错误"),
+    NOT_JSON_FORMAT("000037", "不是json格式的数据"),
+    ;
 
     public String code;
     public String info;
