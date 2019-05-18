@@ -16,9 +16,15 @@ import java.lang.annotation.*;
 public @interface PersonName {
 
 	String message() default "请输入格式正确的姓名";
-	
+
 	Class<?>[] groups() default { };
 
 	Class<? extends Payload>[] payload() default { };
-	
+
+    PersonNameType type() default PersonNameType.ALL;
+
+    enum PersonNameType {
+        CHINESE,ENGLISH,ALL
+    }
+
 }
