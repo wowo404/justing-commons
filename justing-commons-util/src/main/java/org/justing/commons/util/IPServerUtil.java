@@ -15,7 +15,7 @@ public class IPServerUtil {
     public static String getServerIp() {
         // 获取操作系统类型
         String sysType = System.getProperties().getProperty("os.name");
-        String ip;
+        String ip = null;
         if (sysType.toLowerCase().startsWith("win")) {  // 如果是Windows系统，获取本地IP地址
             String localIP = null;
             try {
@@ -27,13 +27,12 @@ public class IPServerUtil {
             if (localIP != null) {
                 return localIP;
             }
+        } else if (sysType.toLowerCase().startsWith("mac")){
+            ip = getIpByEthNum("en0"); // 兼容mac
         } else {
             ip = getIpByEthNum("eth0"); // 兼容Linux
-            if (ip != null) {
-                return ip;
-            }
         }
-        throw new GenericException("000036", "未知的网络错误");
+        return ip;
     }
     /**
      * 根据网络接口获取IP地址

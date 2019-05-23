@@ -1,4 +1,4 @@
-package org.justing.commons.util;
+package org.justing.commons.util.http;
 
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpStatus;
@@ -51,45 +51,73 @@ public class HttpClientUtil {
     private static final String DEFAULT_CHARSET = "UTF-8";
     private static CloseableHttpClient httpClient;
 
-    public static String postJSON(String url, String json, String charset){
+    /**
+     * json方式发送请求，返回json
+     *
+     * @param url
+     * @param json    request body，json格式字符串
+     * @param headers 请求头
+     * @param charset 编码，如果为null，则使用utf-8
+     * @return
+     */
+    public static String postJSON(String url, String json, Map<String, String> headers, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         HttpEntity httpEntity = new StringEntity(json, charset);
-        Map<String, String> headers = new HashMap<>();
+        headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/json");
         headers.put("Accept", "application/json, */*");
-        return post(url, httpEntity, Charset.forName(charset), headers);
+        return post(url, httpEntity, headers, Charset.forName(charset));
     }
 
-    public static String postForm(String url, Map<String, String> params, String charset){
+    /**
+     * 表单形式发送请求，返回json
+     *
+     * @param url
+     * @param params  form表单内容
+     * @param headers 请求头
+     * @param charset 编码，如果为null，则使用utf-8
+     * @return
+     */
+    public static String postForm(String url, Map<String, String> params, Map<String, String> headers, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         List<NameValuePair> formParams = new ArrayList<>();
         for (Map.Entry<String, String> entry : params.entrySet()) {
             formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
         }
-        Map<String, String> headers = new HashMap<>();
+        headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/x-www-form-urlencoded");
         headers.put("Accept", "application/json, */*");
         HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
-        return post(url, formEntity, Charset.forName(charset), headers);
+        return post(url, formEntity, headers, Charset.forName(charset));
     }
 
-    public static String postXML(String url, String params, String charset){
+    /**
+     * xml方式发送请求，返回字符串（未知格式）
+     *
+     * @param url
+     * @param params  request body，xml格式字符串
+     * @param headers 请求头
+     * @param charset 编码，如果为null，则使用utf-8
+     * @return
+     */
+    public static String postXML(String url, String params, Map<String, String> headers, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         HttpEntity httpEntity = new StringEntity(params, charset);
-        Map<String, String> headers = new HashMap<>();
+        headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/x-fox");
         headers.put("connection", "close");
         headers.put("user-agent", "gSOAP/2.7");
         headers.put("dont_redispatch", "1");
-        return post(url, httpEntity, Charset.forName(charset), headers);
+        return post(url, httpEntity, headers, Charset.forName(charset));
     }
 
-    public static String post(String url, HttpEntity httpEntity, Charset charset, Map<String, String> headers){
+    public static String post(String url, HttpEntity httpEntity, Map<String, String> headers, Charset charset) {
+        HttpPost httpPost = null;
         try {
             if (null == httpClient) {
                 httpClient = acceptsUntrustedCertsHttpClient();
             }
-            HttpPost httpPost = new HttpPost(url);
+            httpPost = new HttpPost(url);
             if (null != headers) {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     httpPost.addHeader(entry.getKey(), entry.getValue());
@@ -102,10 +130,42 @@ public class HttpClientUtil {
         } catch (Exception e) {
             e.printStackTrace();
             throw new GenericException(e);
+        } finally {
+            if (null != httpPost) {
+                httpPost.releaseConnection();
+            }
         }
     }
 
-    public static boolean downloadFile(String url, String path, Map<String, String> headers){
+    /**
+     * 文件上传
+     * @param url
+     * @param filePath 待上传的文件路径
+     * @param params form表单的其他参数
+     * @param headers 请求头
+     * @param charset 编码，如果为null，则使用utf-8
+     * @return
+     */
+    public static String uploadFile(String url, String filePath, Map<String, String> params, Map<String, String> headers, String charset) {
+        if (null == charset) charset = DEFAULT_CHARSET;
+        //builder会自动创建Content-Type:multipart/form-data
+        MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+        builder.addBinaryBody("file", new File(filePath));
+        for (Map.Entry<String, String> entry : params.entrySet()) {
+            builder.addTextBody(entry.getKey(), entry.getValue());
+        }
+        HttpEntity fileEntity = builder.build();
+        return post(url, fileEntity, headers, Charset.forName(charset));
+    }
+
+    /**
+     * 文件下载
+     * @param url
+     * @param path 文件保存路径
+     * @param headers 请求头
+     * @return
+     */
+    public static boolean downloadFile(String url, String path, Map<String, String> headers) {
         FileOutputStream fos = null;
         BufferedOutputStream bos = null;
         HttpGet httpGet = null;
@@ -147,22 +207,6 @@ public class HttpClientUtil {
             }
         }
         return false;
-    }
-
-    public static String uploadFile(String url, String filePath, Map<String, String> params, Map<String, String> headers, String charset){
-        if (null == charset) charset = DEFAULT_CHARSET;
-        List<NameValuePair> formParams = new ArrayList<>();
-        for (Map.Entry<String, String> entry : params.entrySet()) {
-            formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
-        }
-        //builder会自动创建Content-Type
-        MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-        builder.addBinaryBody("file", new File(filePath));
-        for(Map.Entry<String, String> entry: params.entrySet()){
-            builder.addTextBody(entry.getKey(), entry.getValue());
-        }
-        HttpEntity fileEntity = builder.build();
-        return post(url, fileEntity, Charset.forName(charset), headers);
     }
 
     /**
@@ -211,7 +255,7 @@ public class HttpClientUtil {
         return client;
     }
 
-    private static RequestConfig createRequestConfig(){
+    private static RequestConfig createRequestConfig() {
         return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
     }
 
