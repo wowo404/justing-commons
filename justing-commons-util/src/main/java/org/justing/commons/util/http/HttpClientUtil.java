@@ -74,7 +74,7 @@ public class HttpClientUtil {
      * @param urlParams 要附在url上的value参数
      * @return
      */
-    public String getByRestful(String url, Map<String, String> headers, List<Object> urlParams) {
+    public static String getByRestful(String url, Map<String, String> headers, List<Object> urlParams) {
         //http://www.abc.com/a.html/1/2/3
         if (null != urlParams) {
             StringBuilder sb = new StringBuilder();
@@ -229,13 +229,11 @@ public class HttpClientUtil {
      *
      * @param url
      * @param filePath 待上传的文件路径
-     * @param params   form表单的其他参数
      * @param headers  请求头
-     * @param charset  编码，如果为null，则使用utf-8
+     * @param params   form表单的其他参数
      * @return
      */
-    public static String uploadFile(String url, String filePath, Map<String, String> params, Map<String, String> headers, String charset) {
-        if (null == charset) charset = DEFAULT_CHARSET;
+    public static String uploadFile(String url, String filePath, Map<String, String> headers, Map<String, String> params) {
         //builder会自动创建Content-Type:multipart/form-data
         MultipartEntityBuilder builder = MultipartEntityBuilder.create();
         builder.addBinaryBody("file", new File(filePath));
