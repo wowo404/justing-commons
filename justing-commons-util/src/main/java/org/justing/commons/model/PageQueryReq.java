@@ -12,9 +12,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class PageQueryReq {
-
+    public static final int DETFAULT_PAGE_NUM = 1;
     public static final int DEFAULT_PAGE_SIZE = 10;
 
-    private Integer pageNum;
+    private Integer pageNum = DETFAULT_PAGE_NUM;
     private Integer pageSize = DEFAULT_PAGE_SIZE;
 }

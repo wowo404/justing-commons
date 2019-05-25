@@ -25,7 +25,7 @@ package org.justing.commons.util;
  --------------------------------------------**********--------------------------------------------
  */
 
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.exception.CommonException;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -143,7 +143,7 @@ public class RSA {
             srcBytes = content.getBytes(CHARSET);
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
         return Base64.getEncoder().encodeToString(encryptToByte(srcBytes, publicKeyBase64, segmentSize));
 	}
@@ -159,7 +159,7 @@ public class RSA {
             return encrypt(data, publicKey, segmentSize);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -256,7 +256,7 @@ public class RSA {
             return decrypt(data, privateKey, segmentSize);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -306,7 +306,7 @@ public class RSA {
 			return Base64.getEncoder().encodeToString(signature.sign());
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw new GenericException(e);
+			throw new CommonException(e);
 		}
 	}
 
@@ -331,7 +331,7 @@ public class RSA {
 			return signature.verify(Base64.getDecoder().decode(sign));
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw new GenericException(e);
+			throw new CommonException(e);
 		}
 	}
 

@@ -1,6 +1,6 @@
 package org.justing.commons.util;
 
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.exception.CommonException;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
@@ -31,10 +31,10 @@ public class MD5 {
             return Base64.getEncoder().encodeToString(digest);
         } catch (NoSuchAlgorithmException e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 

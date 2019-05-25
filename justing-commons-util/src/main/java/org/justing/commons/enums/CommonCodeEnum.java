@@ -1,16 +1,16 @@
 package org.justing.commons.enums;
 
+import org.justing.commons.exception.CodeEnum;
+
 /**
- * TODO:enum类实现一个接口，exception类中引入的是这个接口
- * WARN:因为枚举类不能扩展的原因，如果正式项目中要用，则把此类、GenericException类、GenericResult类拷贝出去再用
- * 分别重命名为：BizCodeEnum,BizException,BizResult
+ * WARN:如果正式项目中要用，则要扩展CodeEnum
  *
- * 错误信息enum
+ * 通用的错误信息enum，以00开头，扩展的enum则以其他数字开头
  *
  * @author liuzhangsheng
  * @create 2019/4/1
  */
-public enum CommonBizCodeEnum {
+public enum CommonCodeEnum implements CodeEnum {
     SUCCESS("000000", "成功"),
     SYSTEM_ERROR("000001", "操作失败"),
     UNKNOWN_RESULT("000002", "操作结果未知"),
@@ -47,14 +47,26 @@ public enum CommonBizCodeEnum {
     HTTP_REQUEST_METHOD_ERROR("000033", "不支持的http请求方法"),
     UNSUPPORTED_MEDIA_TYPE("000034", "不支持的请求内容格式"),
     NOT_VALID_ID("000035", "无效的ID"),
-    INTERNET_ERROR("000036", "未知的网络错误"),
+    GET_LOCAL_IP_ERROR("000036", "获取本地IP错误"),
     NOT_JSON_FORMAT("000037", "不是json格式的数据"),
+    UNSUPPORTED_PROTOCAL("000038", "不支持的请求协议"),
+    SEND_REQUEST_RESPONSE_FAILURE("000039", "发送请求响应失败，响应码是%s，原因是%s"),
     ;
 
     public String code;
-    public String info;
-    CommonBizCodeEnum(String code, String info){
+    public String msg;
+    CommonCodeEnum(String code, String msg){
         this.code = code;
-        this.info = info;
+        this.msg = msg;
+    }
+
+    @Override
+    public String getCode() {
+        return code;
+    }
+
+    @Override
+    public String getMsg() {
+        return msg;
     }
 }

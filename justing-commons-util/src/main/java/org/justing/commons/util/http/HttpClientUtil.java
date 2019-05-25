@@ -9,6 +9,7 @@ import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.config.Registry;
 import org.apache.http.config.RegistryBuilder;
 import org.apache.http.conn.socket.ConnectionSocketFactory;
@@ -24,18 +25,15 @@ import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.ssl.SSLContextBuilder;
 import org.apache.http.ssl.TrustStrategy;
 import org.apache.http.util.EntityUtils;
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.enums.CommonCodeEnum;
+import org.justing.commons.exception.CommonException;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.SSLContext;
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
+import java.net.URLEncoder;
 import java.nio.charset.Charset;
-import java.security.KeyManagementException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
+import java.security.*;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
@@ -48,102 +46,192 @@ import java.util.Map;
  */
 public class HttpClientUtil {
 
-    private static final String DEFAULT_CHARSET = "UTF-8";
+    private static String DEFAULT_CHARSET = "UTF-8";
+    private static String DEFAULT_CER_FILE_NAME = "https.cer";
     private static CloseableHttpClient httpClient;
+
+    /**
+     * 如果要是使用不同的charset或https文件名，则调用发送请求前先调用此方法
+     * @param charset 编码
+     * @param cerFileName https文件
+     */
+    public static void init(String charset, String cerFileName) {
+        DEFAULT_CHARSET = charset;
+        DEFAULT_CER_FILE_NAME = cerFileName;
+        try {
+            httpClient = acceptsUntrustedCertsHttpClient();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new CommonException(e);
+        }
+    }
+
+    /**
+     * restful的get方式发送请求
+     *
+     * @param url
+     * @param headers   请求头
+     * @param urlParams 要附在url上的value参数
+     * @return
+     */
+    public String getByRestful(String url, Map<String, String> headers, List<Object> urlParams) {
+        //http://www.abc.com/a.html/1/2/3
+        if (null != urlParams) {
+            StringBuilder sb = new StringBuilder();
+            for (Object param : urlParams) {
+                sb.append("/").append(encode(param));
+            }
+            if (url.endsWith("/")) {
+                url = url.substring(0, url.length() - 1);
+            }
+            url += sb.toString();
+        }
+        return get(url, headers);
+    }
+
+    /**
+     * 标准的get方式发送请求
+     *
+     * @param url
+     * @param headers   请求头
+     * @param urlParams 要附在url上的key和value参数
+     * @return
+     */
+    public static String getByStandard(String url, Map<String, String> headers, Map<String, Object> urlParams) {
+        //http://www.abc.com/a.html?a=1&b=1
+        if (null != urlParams) {
+            if (!url.contains("?")) {
+                url += "?";
+            }
+            StringBuilder sb = new StringBuilder();
+            for (Map.Entry<String, Object> entry : urlParams.entrySet()) {
+                sb.append("&").append(entry.getKey()).append(encode(entry.getValue()));
+            }
+            if (url.endsWith("&")) {
+                url = url.substring(0, url.length() - 1);
+            }
+            url += sb.toString();
+        }
+        return get(url, headers);
+    }
 
     /**
      * json方式发送请求，返回json
      *
      * @param url
-     * @param json    request body，json格式字符串
      * @param headers 请求头
-     * @param charset 编码，如果为null，则使用utf-8
+     * @param json    request body，json格式字符串
      * @return
      */
-    public static String postJSON(String url, String json, Map<String, String> headers, String charset) {
-        if (null == charset) charset = DEFAULT_CHARSET;
-        HttpEntity httpEntity = new StringEntity(json, charset);
+    public static String postJSON(String url, Map<String, String> headers, String json) {
+        HttpEntity httpEntity = new StringEntity(json, DEFAULT_CHARSET);
         headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/json");
         headers.put("Accept", "application/json, */*");
-        return post(url, httpEntity, headers, Charset.forName(charset));
+        return post(url, httpEntity, headers);
     }
 
     /**
      * 表单形式发送请求，返回json
      *
      * @param url
-     * @param params  form表单内容
      * @param headers 请求头
-     * @param charset 编码，如果为null，则使用utf-8
+     * @param params  form表单内容
      * @return
      */
-    public static String postForm(String url, Map<String, String> params, Map<String, String> headers, String charset) {
-        if (null == charset) charset = DEFAULT_CHARSET;
+    public static String postForm(String url, Map<String, String> headers, Map<String, Object> params) {
         List<NameValuePair> formParams = new ArrayList<>();
-        for (Map.Entry<String, String> entry : params.entrySet()) {
-            formParams.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            formParams.add(new BasicNameValuePair(entry.getKey(), String.valueOf(entry.getValue())));
         }
         headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/x-www-form-urlencoded");
         headers.put("Accept", "application/json, */*");
-        HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
-        return post(url, formEntity, headers, Charset.forName(charset));
+        HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(DEFAULT_CHARSET));
+        return post(url, formEntity, headers);
     }
 
     /**
      * xml方式发送请求，返回字符串（未知格式）
      *
      * @param url
-     * @param params  request body，xml格式字符串
      * @param headers 请求头
-     * @param charset 编码，如果为null，则使用utf-8
+     * @param params  request body，xml格式字符串
      * @return
      */
-    public static String postXML(String url, String params, Map<String, String> headers, String charset) {
-        if (null == charset) charset = DEFAULT_CHARSET;
-        HttpEntity httpEntity = new StringEntity(params, charset);
+    public static String postXML(String url, Map<String, String> headers, String params) {
+        HttpEntity httpEntity = new StringEntity(params, DEFAULT_CHARSET);
         headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", "application/x-fox");
         headers.put("connection", "close");
         headers.put("user-agent", "gSOAP/2.7");
         headers.put("dont_redispatch", "1");
-        return post(url, httpEntity, headers, Charset.forName(charset));
+        return post(url, httpEntity, headers);
     }
 
-    public static String post(String url, HttpEntity httpEntity, Map<String, String> headers, Charset charset) {
-        HttpPost httpPost = null;
+    private static String get(String url, Map<String, String> headers) {
+        HttpGet httpGet = new HttpGet(url);
+        if (null != headers) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                httpGet.addHeader(entry.getKey(), entry.getValue());
+            }
+        }
+        CloseableHttpResponse response = execute(url, httpGet);
+        return transfer(response);
+    }
+
+    private static String post(String url, HttpEntity httpEntity, Map<String, String> headers) {
+        HttpPost httpPost = new HttpPost(url);
+        if (null != headers) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                httpPost.addHeader(entry.getKey(), entry.getValue());
+            }
+        }
+        httpPost.setEntity(httpEntity);
+        CloseableHttpResponse response = execute(url, httpPost);
+        return transfer(response);
+    }
+
+    /**
+     * 响应码非200，直接抛出异常
+     */
+    private static String transfer(CloseableHttpResponse response) {
+        StatusLine statusLine = response.getStatusLine();
+        if (statusLine.getStatusCode() == HttpStatus.SC_OK) {
+            try {
+                return EntityUtils.toString(response.getEntity(), Charset.forName(DEFAULT_CHARSET));
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new CommonException(e);
+            }
+        } else {
+            String code = String.valueOf(statusLine.getStatusCode());
+            String reason = statusLine.getReasonPhrase();
+            throw new CommonException(CommonCodeEnum.SEND_REQUEST_RESPONSE_FAILURE, code, reason);
+        }
+    }
+
+    private static CloseableHttpResponse execute(String url, HttpRequestBase httpRequestBase) {
         try {
             if (null == httpClient) {
                 httpClient = acceptsUntrustedCertsHttpClient();
             }
-            httpPost = new HttpPost(url);
-            if (null != headers) {
-                for (Map.Entry<String, String> entry : headers.entrySet()) {
-                    httpPost.addHeader(entry.getKey(), entry.getValue());
-                }
-            }
-            httpPost.setEntity(httpEntity);
-            httpPost.setConfig(RequestConfig.copy(createRequestConfig()).build());
-            CloseableHttpResponse response = httpClient.execute(httpPost);
-            return EntityUtils.toString(response.getEntity(), charset);
+            httpRequestBase.setConfig(createRequestConfig());
+            return httpClient.execute(httpRequestBase);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
-        } finally {
-            if (null != httpPost) {
-                httpPost.releaseConnection();
-            }
+            throw new CommonException(e);
         }
     }
 
     /**
      * 文件上传
+     *
      * @param url
      * @param filePath 待上传的文件路径
-     * @param params form表单的其他参数
-     * @param headers 请求头
-     * @param charset 编码，如果为null，则使用utf-8
+     * @param params   form表单的其他参数
+     * @param headers  请求头
+     * @param charset  编码，如果为null，则使用utf-8
      * @return
      */
     public static String uploadFile(String url, String filePath, Map<String, String> params, Map<String, String> headers, String charset) {
@@ -155,31 +243,28 @@ public class HttpClientUtil {
             builder.addTextBody(entry.getKey(), entry.getValue());
         }
         HttpEntity fileEntity = builder.build();
-        return post(url, fileEntity, headers, Charset.forName(charset));
+        return post(url, fileEntity, headers);
     }
 
     /**
      * 文件下载
+     *
      * @param url
-     * @param path 文件保存路径
+     * @param path    文件保存路径
      * @param headers 请求头
      * @return
      */
     public static boolean downloadFile(String url, String path, Map<String, String> headers) {
         FileOutputStream fos = null;
         BufferedOutputStream bos = null;
-        HttpGet httpGet = null;
         try {
-            if (null == httpClient) {
-                httpClient = acceptsUntrustedCertsHttpClient();
-            }
-            httpGet = new HttpGet(url);
+            HttpGet httpGet = new HttpGet(url);
             if (null != headers) {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     httpGet.addHeader(entry.getKey(), entry.getValue());
                 }
             }
-            CloseableHttpResponse response = httpClient.execute(httpGet);
+            CloseableHttpResponse response = execute(url, httpGet);
             StatusLine statusLine = response.getStatusLine();
             if (null != statusLine && statusLine.getStatusCode() == HttpStatus.SC_OK) {
                 fos = new FileOutputStream(path);
@@ -187,13 +272,10 @@ public class HttpClientUtil {
                 response.getEntity().writeTo(bos);
                 return true;
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         } finally {
-            if (null != httpGet) {
-                httpGet.releaseConnection();
-            }
             try {
                 if (null != bos) {
                     bos.close();
@@ -211,13 +293,21 @@ public class HttpClientUtil {
 
     /**
      * 创建忽略untrusted https的httpClient，使用PoolingHttpClientConnectionManager
+     * 如果有证书，则必须把证书放在classpath下，并且名称为https.cer
      */
-    public static CloseableHttpClient acceptsUntrustedCertsHttpClient()
-            throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
+    private static CloseableHttpClient acceptsUntrustedCertsHttpClient()
+            throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException, IOException, CertificateException, NoSuchProviderException {
         HttpClientBuilder b = HttpClientBuilder.create();
 
+        InputStream is = HttpClientUtil.class.getClassLoader().getResourceAsStream(DEFAULT_CER_FILE_NAME);
+        KeyStore keyStore = null;
+        if (null != is) {
+            keyStore = KeyStore.getInstance("JKS");
+            //keyStore的默认密码就是changeit
+            keyStore.load(is, "changeit".toCharArray());
+        }
         // setup a Trust Strategy that allows all certificates.
-        SSLContext sslContext = new SSLContextBuilder().loadTrustMaterial(null, new TrustStrategy() {
+        SSLContext sslContext = new SSLContextBuilder().loadTrustMaterial(keyStore, new TrustStrategy() {
             public boolean isTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
                 return true;
             }
@@ -257,6 +347,15 @@ public class HttpClientUtil {
 
     private static RequestConfig createRequestConfig() {
         return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
+    }
+
+    private static String encode(Object obj) {
+        try {
+            return URLEncoder.encode(String.valueOf(obj), "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            e.printStackTrace();
+            throw new CommonException(e);
+        }
     }
 
 }

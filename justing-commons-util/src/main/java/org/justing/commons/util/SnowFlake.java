@@ -5,8 +5,6 @@ package org.justing.commons.util;
  */
 public class SnowFlake {
 
-    private static Object lock = new Object();
-
     /**
      * 起始的时间戳
      */

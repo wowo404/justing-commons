@@ -1,6 +1,6 @@
 package org.justing.commons.util;
 
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.exception.CommonException;
 
 import javax.xml.bind.*;
 import javax.xml.transform.stream.StreamResult;
@@ -31,7 +31,7 @@ public class XmlUtil {
             return element.getValue();
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -43,7 +43,7 @@ public class XmlUtil {
             return ObjectToXml(source, null);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -63,7 +63,7 @@ public class XmlUtil {
             return sw.toString();
         } catch (JAXBException e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 

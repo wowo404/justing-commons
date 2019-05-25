@@ -53,7 +53,7 @@ public class ObjectExtUtil {
         if (clazz.equals(Boolean.class) || clazz.equals(boolean.class)) {
             return Boolean.valueOf(value);
         }
-        return null;
+        return value;
     }
 
 }

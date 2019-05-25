@@ -1,6 +1,6 @@
 package org.justing.commons.util;
 
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.exception.CommonException;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -68,7 +68,7 @@ public final class DateFormatUtil {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(format);
             return simpleDateFormat.parse(dateStr);
         } catch (ParseException e) {
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 

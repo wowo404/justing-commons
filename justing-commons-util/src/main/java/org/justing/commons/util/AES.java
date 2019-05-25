@@ -1,6 +1,6 @@
 package org.justing.commons.util;
 
-import org.justing.commons.exception.GenericException;
+import org.justing.commons.exception.CommonException;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -32,7 +32,7 @@ public class AES {
             return secretKey.getEncoded();
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -47,7 +47,7 @@ public class AES {
             return cipher.doFinal(text);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 
@@ -62,7 +62,7 @@ public class AES {
             return cipher.doFinal(text);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new GenericException(e);
+            throw new CommonException(e);
         }
     }
 }
