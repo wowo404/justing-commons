@@ -47,7 +47,7 @@ import java.util.Map;
 public class HttpClientUtil {
 
     private static String DEFAULT_CHARSET = "UTF-8";
-    private static String DEFAULT_CER_FILE_NAME = "https.cer";
+    private static List<String> DEFAULT_CER_FILE_NAME_ARRAY = new ArrayList<>();
     private static CloseableHttpClient httpClient;
 
     /**
@@ -57,7 +57,7 @@ public class HttpClientUtil {
      */
     public static void init(String charset, String cerFileName) {
         DEFAULT_CHARSET = charset;
-        DEFAULT_CER_FILE_NAME = cerFileName;
+        DEFAULT_CER_FILE_NAME_ARRAY.add(cerFileName);
         try {
             httpClient = acceptsUntrustedCertsHttpClient();
         } catch (Exception e) {
@@ -293,23 +293,20 @@ public class HttpClientUtil {
      * 创建忽略untrusted https的httpClient，使用PoolingHttpClientConnectionManager
      * 如果有证书，则必须把证书放在classpath下，并且名称为https.cer
      */
-    private static CloseableHttpClient acceptsUntrustedCertsHttpClient()
+    public static CloseableHttpClient acceptsUntrustedCertsHttpClient()
             throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException, IOException, CertificateException, NoSuchProviderException {
         HttpClientBuilder b = HttpClientBuilder.create();
 
-        InputStream is = HttpClientUtil.class.getClassLoader().getResourceAsStream(DEFAULT_CER_FILE_NAME);
-        KeyStore keyStore = null;
-        if (null != is) {
-            keyStore = KeyStore.getInstance("JKS");
-            //keyStore的默认密码就是changeit
-            keyStore.load(is, "changeit".toCharArray());
+        KeyStore keyStore = KeyStore.getInstance("JKS");
+        for (String cerFileName : DEFAULT_CER_FILE_NAME_ARRAY) {
+            InputStream is = HttpClientUtil.class.getClassLoader().getResourceAsStream(cerFileName);
+            if (null != is) {
+                //keyStore的默认密码就是changeit
+                keyStore.load(is, "changeit".toCharArray());
+            }
         }
         // setup a Trust Strategy that allows all certificates.
-        SSLContext sslContext = new SSLContextBuilder().loadTrustMaterial(keyStore, new TrustStrategy() {
-            public boolean isTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
-                return true;
-            }
-        }).build();
+        SSLContext sslContext = new SSLContextBuilder().loadTrustMaterial(keyStore, (arg0, arg1) -> true).build();
         b.setSSLContext(sslContext);
 
         // don't check Hostnames, either.

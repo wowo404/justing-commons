@@ -49,7 +49,7 @@ public enum CommonCodeEnum implements CodeEnum {
     NOT_VALID_ID("000035", "无效的ID"),
     GET_LOCAL_IP_ERROR("000036", "获取本地IP错误"),
     NOT_JSON_FORMAT("000037", "不是json格式的数据"),
-    UNSUPPORTED_PROTOCAL("000038", "不支持的请求协议"),
+    UNSUPPORTED_PROTOCOL("000038", "不支持的请求协议"),
     SEND_REQUEST_RESPONSE_FAILURE("000039", "发送请求响应失败，响应码是%s，原因是%s"),
     ;
 
