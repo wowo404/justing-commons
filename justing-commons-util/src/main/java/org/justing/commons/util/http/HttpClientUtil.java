@@ -57,7 +57,9 @@ public class HttpClientUtil {
      */
     public static void init(String charset, String cerFileName) {
         DEFAULT_CHARSET = charset;
-        DEFAULT_CER_FILE_NAME_ARRAY.add(cerFileName);
+        if (null != cerFileName) {
+            DEFAULT_CER_FILE_NAME_ARRAY.add(cerFileName);
+        }
         try {
             httpClient = acceptsUntrustedCertsHttpClient();
         } catch (Exception e) {
