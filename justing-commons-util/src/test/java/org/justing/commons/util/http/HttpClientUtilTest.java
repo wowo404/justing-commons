@@ -16,15 +16,16 @@ public class HttpClientUtilTest {
         String url = "https://blog.csdn.net/qianyan0365/article/details";
         List<Object> urlParams = new ArrayList<>();
         urlParams.add(78641989);
-        String resp = HttpClientUtil.getByRestful(url, null, urlParams);
+        String resp = HttpClientUtil.getByRestful(url, null, urlParams, null);
         System.out.println(resp);
     }
 
     @Test
     public void getByStandard() {
-        String url = "https://blog.csdn.net/qianyan0365/article/details";
+        String url = "https://www.baidu.com/s";
         Map<String, Object> map = new HashMap<>();
-        String resp = HttpClientUtil.getByStandard(url, null, map);
+        map.put("wd", "ip");
+        String resp = HttpClientUtil.getByStandard(url, null, map, null);
         System.out.println(resp);
     }
 
