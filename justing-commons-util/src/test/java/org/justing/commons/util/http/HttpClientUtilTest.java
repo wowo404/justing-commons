@@ -35,6 +35,15 @@ public class HttpClientUtilTest {
 
     @Test
     public void postForm() {
+        //请求这个url得到的响应，content-type是application/json; charset=iso-8859-1，但实际却要用utf-8
+        String url = "https://api.ifcert.org.cn/p2p/status/test";
+        Map<String, String> headers = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
+        params.put("apiKey", "67d5c75bc6cfb8f467ee13ceebba0d618d3ab1a2b6497ca7e7a3bea29276e64c");
+        params.put("msg", "{\"version\":\"1.5\",\"batchNum\":\"CERT20190409005_20190531_1559268505708\",\"checkCode\":\"5763fcd1ff1838dd0af76e57def85180\",\"totalNum\":\"1\",\"sentTime\":\"2019-05-31 10:08:25\",\"sourceCode\":\"CERT20190409005\",\"infType\":\"6\",\"dataType\":\"1\",\"timestamp\":\"1559268505508\",\"nonce\":\"1c3538bc\",\"dataList\":[{\"version\":\"1.5\",\"sourceCode\":\"CERT20190409005\",\"sourceProductCode\":\"Pro1222323\",\"productStatus\":\"2\",\"productDate\":\"2016-05-12 18:33:59\"}]}");
+        HttpClientUtil.init("cacerts");
+        String result = HttpClientUtil.postForm(url, headers, params, null);
+        System.out.println(result);
     }
 
     @Test

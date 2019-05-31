@@ -202,6 +202,7 @@ public class HttpClientUtil {
         StatusLine statusLine = response.getStatusLine();
         if (statusLine.getStatusCode() == HttpStatus.SC_OK) {
             try {
+                //WARNING:如果响应head的content-type中带有charset，则这里传入的charset无效
                 return EntityUtils.toString(response.getEntity(), Charset.forName(charset));
             } catch (Exception e) {
                 e.printStackTrace();
