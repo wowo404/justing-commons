@@ -16,6 +16,7 @@ import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -238,9 +239,14 @@ public class HttpClientUtil {
      * @return
      */
     public static String uploadFile(String url, String filePath, Map<String, String> headers, Map<String, String> params, String charset) {
+        if (null == charset) charset = DEFAULT_CHARSET;
+        File file = new File(filePath);
+        if (!file.exists()) {
+            throw new CommonException(CommonCodeEnum.FILE_NOT_EXISTS);
+        }
         //builder会自动创建Content-Type:multipart/form-data
         MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-        builder.addBinaryBody("file", new File(filePath));
+        builder.addBinaryBody("file", file, ContentType.MULTIPART_FORM_DATA, file.getName());
         for (Map.Entry<String, String> entry : params.entrySet()) {
             builder.addTextBody(entry.getKey(), entry.getValue());
         }

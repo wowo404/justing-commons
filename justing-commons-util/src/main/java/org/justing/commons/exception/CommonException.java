@@ -31,4 +31,11 @@ public class CommonException extends RuntimeException {
         this.code = CommonCodeEnum.SYSTEM_ERROR.code;
     }
 
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
 }

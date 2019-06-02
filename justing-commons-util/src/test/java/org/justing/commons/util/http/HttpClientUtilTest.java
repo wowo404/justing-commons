@@ -7,8 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
-
 public class HttpClientUtilTest {
 
     @Test
@@ -52,6 +50,19 @@ public class HttpClientUtilTest {
 
     @Test
     public void uploadFile() {
+        String loginUrl = "http://127.0.0.1:9011/admin/user/login";
+        String uploadUrl = "http://127.0.0.1:9011/admin/file/upload";
+        Map<String, String> headers = new HashMap<>();
+        String json = "{\"account\":\"admin\",\"password\":\"lghf888888\"}";
+        String resp = HttpClientUtil.postJSON(loginUrl, headers, json, null);
+        System.out.println(resp);
+        if (!resp.contains("0")){
+            return;
+        }
+        String filePath = "/Users/liuzhangsheng/Desktop/test.png";
+        Map<String, String> params = new HashMap<>();
+        String fileUploadResp = HttpClientUtil.uploadFile(uploadUrl, filePath, headers, params, null);
+        System.out.println(fileUploadResp);
     }
 
     @Test

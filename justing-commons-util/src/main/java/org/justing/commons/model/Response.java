@@ -1,5 +1,7 @@
 package org.justing.commons.model;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CodeEnum;
 
@@ -8,6 +10,8 @@ import java.io.Serializable;
 /**
  * 通用返回类
  */
+@Getter
+@Setter
 public class Response<T> implements Serializable {
 
     private String code;
@@ -49,6 +53,13 @@ public class Response<T> implements Serializable {
             msg =  String.format(codeEnum.getMsg(), args);
         }
         return new Response<>(codeEnum.getCode(), msg);
+    }
+
+    public static <T> Response<T> FAIL(String code, String msg, Object... args) {
+        if (null != args) {
+            msg =  String.format(msg, args);
+        }
+        return new Response<>(code, msg);
     }
 
 }
