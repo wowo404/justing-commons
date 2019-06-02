@@ -14,6 +14,7 @@
         <module>justing-commons-web</module>
         <module>justing-commons-validation</module>
         <module>justing-commons-bean</module>
+        <module>justing-commons-cache</module>
     </modules>
 
     <properties>
