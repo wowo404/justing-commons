@@ -23,14 +23,14 @@ public class ComputerInfoUtil {
             return computerInfo;
         }
         computerInfo = new ComputerInfo();
-        InetAddress inetAddress = getInetAddress();
+        InetAddress inetAddress = getInetAddressBySystem();
         computerInfo.setLocalIp(inetAddress.getHostAddress());
         computerInfo.setHostName(getHostName());
         computerInfo.setWebIp(getWebIp());
         return computerInfo;
     }
 
-    private static InetAddress getInetAddress() {
+    private static InetAddress getInetAddressBySystem() {
         String sysType = System.getProperties().getProperty("os.name");
         if (sysType.toLowerCase().startsWith("win")) {// 如果是Windows系统，获取本地IP地址
             try {
@@ -40,34 +40,28 @@ public class ComputerInfoUtil {
                 throw new CommonException(GET_LOCAL_IP_ERROR, e);
             }
         } else if (sysType.toLowerCase().startsWith("mac")) {
-            return getIpByEthNum("en0"); // 兼容mac
+            return getInetAddress(); // 兼容mac
         } else {
-            return getIpByEthNum("eth0"); // 兼容Linux
+            return getInetAddress(); // 兼容Linux
         }
 
     }
 
     /**
      * 根据网络接口获取IP地址
-     *
-     * @param ethNum 网络接口名，Linux下是eth0
-     * @return
+     * 采用固定eth0的方式获取有问题，网卡名字是可以修改的，虽然eth0在linux是默认名字，en0在mac上是默认名字
      */
-    private static InetAddress getIpByEthNum(String ethNum) {
+    private static InetAddress getInetAddress() {
         try {
-            Enumeration allNetInterfaces = NetworkInterface.getNetworkInterfaces();
-            InetAddress ip;
+            Enumeration<NetworkInterface> allNetInterfaces = NetworkInterface.getNetworkInterfaces();
             while (allNetInterfaces.hasMoreElements()) {
-                NetworkInterface netInterface = (NetworkInterface) allNetInterfaces.nextElement();
-                if (ethNum.equals(netInterface.getName())) {
-                    Enumeration addresses = netInterface.getInetAddresses();
-                    while (addresses.hasMoreElements()) {
-                        Object obj = addresses.nextElement();
-                        if (obj != null) {
-                            ip = (InetAddress) obj;
-                            if (ip instanceof Inet4Address) {
-                                return ip;
-                            }
+                NetworkInterface netInterface = allNetInterfaces.nextElement();
+                Enumeration<InetAddress> addresses = netInterface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    InetAddress inetAddress = addresses.nextElement();
+                    if (inetAddress != null) {
+                        if (inetAddress.isSiteLocalAddress() && !inetAddress.isLoopbackAddress() && !inetAddress.getHostAddress().contains(":") && inetAddress instanceof Inet4Address) {
+                            return inetAddress;
                         }
                     }
                 }
