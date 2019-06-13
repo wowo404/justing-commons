@@ -342,6 +342,8 @@ public class HttpClientUtil {
         //官方推荐使用这个来检查永久链接的可用性，而不推荐每次请求的时候才去检查
         connMgr.setValidateAfterInactivity(2000);
         b.setConnectionManager(connMgr);
+        //是否配置retry
+//        b.setRetryHandler();
 
         // finally, build the HttpClient;
         // -- done!
@@ -351,6 +353,9 @@ public class HttpClientUtil {
     }
 
     private static RequestConfig createRequestConfig() {
+        //SocketTimeout指的是两个相邻的数据包的间隔超时时间,比如下载一个比较大的文件,就算耗时很长也不会中断,但是如果两次响应时间间隔超过这个值就会报错
+        //ConnectTimeout客户端和服务端建立连接的超时时间,这里最大只能是21s,因为操作系统的tcp进行三次握手时,有它自己的超时时间,即便设置100s也是在21s后报错
+        //ConnectionRequestTimeout从连接池获取连接的timeout
         return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
     }
 
