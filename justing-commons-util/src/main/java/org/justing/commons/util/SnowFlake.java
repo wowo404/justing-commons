@@ -2,6 +2,12 @@ package org.justing.commons.util;
 
 /**
  * twitter的snowflake算法 -- java实现
+ * 生成最多19位的ID
+ * snowflake的结构如下(每部分用-分开):
+ * 0 - 0000000000 0000000000 0000000000 0000000000 0 - 00000 - 00000 - 000000000000
+ * 第一位为未使用，接下来的41位为毫秒级时间(41位的长度可以使用69年)，然后是5位datacenterId和5位workerId(10位的长度最多支持部署1024个节点） ，最后12位是毫秒内的计数（12位的计数顺序号支持每个节点每毫秒产生4096个ID序号）
+ * 一共加起来刚好64位，为一个Long型。(转换成字符串后长度最多19)
+ * snowflake生成的ID整体上按照时间自增排序，并且整个分布式系统内不会产生ID碰撞（由datacenter和workerId作区分），并且效率较高。经测试snowflake每秒能够产生26万个ID。
  */
 public class SnowFlake {
 
@@ -14,9 +20,8 @@ public class SnowFlake {
      * 每一部分占用的位数
      */
     private final static long SEQUENCE_BIT = 12; //序列号占用的位数
-    private final static long MACHINE_BIT = 5;   //机器标识占用的位数
-    private final static long DATACENTER_BIT = 5;//数据中心占用的位数
-
+    private final static long MACHINE_BIT = 8;   //机器标识占用的位数
+    private final static long DATACENTER_BIT = 8;//数据中心占用的位数
     /**
      * 每一部分的最大值
      */
@@ -36,6 +41,11 @@ public class SnowFlake {
     private long sequence = 0L; //序列号
     private long lastStmp = -1L;//上一次时间戳
 
+    /**
+     * MACHINE_BIT最大是8，超过8生成的ID是负数
+     * @param dataCenterId MACHINE_BIT=8时此值范围0-255
+     * @param machineId 同上
+     */
     public SnowFlake(long dataCenterId, long machineId) {
         if (dataCenterId > MAX_DATACENTER_NUM || dataCenterId < 0) {
             throw new IllegalArgumentException("dataCenterId can't be greater than MAX_DATACENTER_NUM or less than 0");

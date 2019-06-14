@@ -74,6 +74,14 @@ public class ComputerInfoUtil {
     }
 
     private static String getHostName() {
+        if (System.getenv("COMPUTERNAME") != null) {
+            return System.getenv("COMPUTERNAME");
+        } else {
+            return getHostNameByCmd();
+        }
+    }
+
+    private static String getHostNameByCmd() {
         ProcessBuilder builder = new ProcessBuilder("hostname");
 //        builder.redirectErrorStream(true);//是否将标准错误和标准输出合并
         Process process = null;
