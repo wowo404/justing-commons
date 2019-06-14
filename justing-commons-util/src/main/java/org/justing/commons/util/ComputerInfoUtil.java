@@ -25,7 +25,7 @@ public class ComputerInfoUtil {
         computerInfo = new ComputerInfo();
         InetAddress inetAddress = getInetAddressBySystem();
         computerInfo.setLocalIp(inetAddress.getHostAddress());
-        computerInfo.setHostName(getHostName());
+        computerInfo.setHostname(getHostname());
         computerInfo.setWebIp(getWebIp());
         return computerInfo;
     }
@@ -73,15 +73,15 @@ public class ComputerInfoUtil {
         throw new CommonException(GET_LOCAL_IP_ERROR);
     }
 
-    private static String getHostName() {
+    private static String getHostname() {
         if (System.getenv("COMPUTERNAME") != null) {
             return System.getenv("COMPUTERNAME");
         } else {
-            return getHostNameByCmd();
+            return getHostnameByCmd();
         }
     }
 
-    private static String getHostNameByCmd() {
+    private static String getHostnameByCmd() {
         ProcessBuilder builder = new ProcessBuilder("hostname");
 //        builder.redirectErrorStream(true);//是否将标准错误和标准输出合并
         Process process = null;
@@ -135,7 +135,7 @@ public class ComputerInfoUtil {
     public static class ComputerInfo {
         private String webIp;
         private String localIp;
-        private String hostName;
+        private String hostname;
     }
 
 }
