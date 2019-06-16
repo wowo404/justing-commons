@@ -133,6 +133,14 @@ public class HttpClientUtil {
         return post(url, httpEntity, headers, charset);
     }
 
+    public static String postFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, String charset){
+        return doPostForm(url, headers, params, "multipart/form-data", charset);
+    }
+
+    public static String postForm(String url, Map<String, String> headers, Map<String, Object> params, String charset){
+        return doPostForm(url, headers, params, "application/x-www-form-urlencoded", charset);
+    }
+
     /**
      * 表单形式发送请求，返回json
      *
@@ -141,14 +149,14 @@ public class HttpClientUtil {
      * @param params  form表单内容
      * @return
      */
-    public static String postForm(String url, Map<String, String> headers, Map<String, Object> params, String charset) {
+    private static String doPostForm(String url, Map<String, String> headers, Map<String, Object> params, String contentType, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         List<NameValuePair> formParams = new ArrayList<>();
         for (Map.Entry<String, Object> entry : params.entrySet()) {
             formParams.add(new BasicNameValuePair(entry.getKey(), String.valueOf(entry.getValue())));
         }
         headers = null == headers ? new HashMap<>() : headers;
-        headers.put("Content-Type", "application/x-www-form-urlencoded");
+        headers.put("Content-Type", contentType);
         headers.put("Accept", "application/json, */*");
         HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
         return post(url, formEntity, headers, charset);

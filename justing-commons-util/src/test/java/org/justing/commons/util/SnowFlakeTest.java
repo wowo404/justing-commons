@@ -22,7 +22,8 @@ public class SnowFlakeTest {
     public void getNextId() {
         Set<Long> set = new HashSet<>();
         SnowFlake snowFlake = new SnowFlake(255L, 255L);
-        //TODO:1000个线程，为什么总有几个线程会丢失，也没有抛出报错信息
+        //1000个线程，为什么总有几个线程会丢失，也没有抛出报错信息
+        //这是因为异步提交执行线程的原因，但异步线程还没执行完，主线程已经执行完了
         for (int i = 0; i < 1000; i++) {
             try {
                 pool.submit(() -> {
@@ -33,6 +34,6 @@ public class SnowFlakeTest {
                 e.printStackTrace();
             }
         }
-        System.out.println(set.size());//TODO:set的size总会小于1000，why？？
+        System.out.println(set.size());//set的size总会小于1000，why？？答：见上面
     }
 }

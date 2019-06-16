@@ -41,11 +41,19 @@ public class JDKHttpUtil {
         return send(url, "GET", headers, null);
     }
 
-    public static String postForm(String url, Map<String, Object> headers, Map<String, Object> formBody) {
+    public static String postFormWithFile(String url, Map<String, Object> headers, Map<String, Object> formBody){
+        return doPostForm(url, headers, formBody, "multipart/form-data");
+    }
+
+    public static String postForm(String url, Map<String, Object> headers, Map<String, Object> formBody){
+        return doPostForm(url, headers, formBody, "application/x-www-form-urlencoded");
+    }
+
+    private static String doPostForm(String url, Map<String, Object> headers, Map<String, Object> formBody, String contentType) {
         if (null == headers) {
             headers = new HashMap<>();
         }
-        headers.put("content-type", "application/x-www-form-urlencoded");
+        headers.put("content-type", contentType);
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Object> entry : formBody.entrySet()) {
             sb.append(entry.getKey()).append("=").append(encode(entry.getValue()));
