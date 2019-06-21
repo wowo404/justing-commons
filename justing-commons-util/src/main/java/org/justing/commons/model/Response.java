@@ -31,23 +31,23 @@ public class Response<T> implements Serializable {
         this.data = data;
     }
 
-    public static <T> Response<T> SUCCESS() {
-        return SUCCESS(CommonCodeEnum.SUCCESS);
+    public static <T> Response<T> ok() {
+        return ok(CommonCodeEnum.SUCCESS);
     }
 
-    public static <T> Response<T> SUCCESS(CodeEnum codeEnum) {
+    public static <T> Response<T> ok(CodeEnum codeEnum) {
         return new Response<>(codeEnum.getCode(), codeEnum.getMsg());
     }
 
-    public static <T> Response<T> SUCCESS(T t) {
+    public static <T> Response<T> ok(T t) {
         return new Response<>(CommonCodeEnum.SUCCESS.code, CommonCodeEnum.SUCCESS.msg, t);
     }
 
-    public static <T> Response<T> FAIL() {
-        return FAIL(CommonCodeEnum.SYSTEM_ERROR);
+    public static <T> Response<T> error() {
+        return error(CommonCodeEnum.SYSTEM_ERROR);
     }
 
-    public static <T> Response<T> FAIL(CodeEnum codeEnum, Object... args) {
+    public static <T> Response<T> error(CodeEnum codeEnum, Object... args) {
         String msg = codeEnum.getMsg();
         if (null != args) {
             msg =  String.format(codeEnum.getMsg(), args);
@@ -55,7 +55,7 @@ public class Response<T> implements Serializable {
         return new Response<>(codeEnum.getCode(), msg);
     }
 
-    public static <T> Response<T> FAIL(String code, String msg, Object... args) {
+    public static <T> Response<T> error(String code, String msg, Object... args) {
         if (null != args) {
             msg =  String.format(msg, args);
         }

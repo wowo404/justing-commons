@@ -1,4 +1,4 @@
-package org.justing.commons.web.util;
+package org.justing.commons.web.support;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Collections;
@@ -10,7 +10,7 @@ import java.util.Map;
  * @author liuzhangsheng
  * @create 2019/4/10
  */
-public class WebUtil {
+public class WebSupport {
 
     public static String getRemoteIp(HttpServletRequest request) {
         String ip = request.getHeader("x-forwarded-for");

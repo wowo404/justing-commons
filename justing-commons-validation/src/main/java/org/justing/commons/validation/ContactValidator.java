@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  */
 public class ContactValidator implements ConstraintValidator<Contact, String> {
 
-	private String DEFAULT_MOBILE_PREFIX = "133,153,180,181,189,170,177,130,131,132,155,156,145,185,186,176,185,134,135,136,137,138,139,150,151,152,158,159,182,183,184,157,187,188,147,178";
+	private String DEFAULT_MOBILE_PREFIX = "13|14|15|16|17|18|19";
 	private String mobilePrefix;
 	private Contact.ContactType contactType;
 	private boolean allowMultiple;
@@ -29,9 +29,9 @@ public class ContactValidator implements ConstraintValidator<Contact, String> {
 	public boolean isValid(String value, ConstraintValidatorContext context) {
 		String reg = "";
 		if(contactType.compareTo(Contact.ContactType.ALL) == 0){
-			reg = "^(\\d{3,5})-(\\d{7,8})$|^(" + mobilePrefix.replace(",", "|") + ")[0-9]{8}$|^(400)-(\\d{3})-(\\d{4})$";
+			reg = "^(\\d{3,5})-(\\d{7,8})$|^(" + mobilePrefix + ")[0-9]{9}$|^(400)-(\\d{3})-(\\d{4})$";
 		} else if(contactType.compareTo(Contact.ContactType.MOBILE) == 0){
-			reg = "^(" + mobilePrefix + ")[0-9]{8}$";
+			reg = "^(" + mobilePrefix + ")[0-9]{9}$";
 		} else if(contactType.compareTo(Contact.ContactType.PHONE400) == 0){
 			reg = "^(400)-(\\d{3})-(\\d{4})$";
 		} else if(contactType.compareTo(Contact.ContactType.TELEPHONE) == 0){

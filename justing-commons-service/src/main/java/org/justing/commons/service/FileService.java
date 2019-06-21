@@ -1,0 +1,70 @@
+package org.justing.commons.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.justing.commons.component.OSSComponent;
+import org.justing.commons.enums.CommonCodeEnum;
+import org.justing.commons.exception.CommonException;
+import org.justing.commons.model.FileResp;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+/**
+ * file service
+ *
+ * @author liuzhangsheng
+ * @create 2019/4/13
+ */
+@Slf4j
+@Service
+public class FileService {
+
+    @Value("${file.temp.path}")
+    private String tempPath;
+    @Value("${oss.endpoint}")
+    private String endpoint;
+    @Value("${oss.accessKeyId}")
+    private String accessKeyId;
+    @Value("${oss.accessKeySecret}")
+    private String accessKeySecret;
+    @Value("${oss.bucketName}")
+    private String commonBucketName;
+    @Value("${oss.pictureURLPrefix}")
+    private String imageURLPrefix;
+    private static OSSComponent ossComponent = new OSSComponent();
+
+    public FileResp upload(MultipartFile file) {
+        if (null == file) {
+            throw new CommonException(CommonCodeEnum.UPLOAD_FILE_IS_EMPTY);
+        }
+        FileResp fileResp = new FileResp();
+        String originalFilename = file.getOriginalFilename();
+        String[] split = originalFilename.split("\\.");
+        if (split.length != 2) {
+            String fileName = file.getName();
+            split = fileName.split("\\.");
+            if (split.length != 2) {
+                throw new CommonException(CommonCodeEnum.GET_FILE_SUFFIX_FAILURE);
+            }
+        }
+        //OSS中的目录/文件夹概念:
+        //https://help.aliyun.com/knowledge_detail/39527.html?spm=a2c4g.11186623.2.13.5f9f20begbtAMC
+        //生成文件名
+        String fileName = split[1] + "/" + System.nanoTime() + "." + split[1];
+        ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName);
+        try {
+            String webPath = ossComponent.upload(file.getInputStream(), fileName, imageURLPrefix);
+
+            fileResp.setOriginalFileName(originalFilename);
+            fileResp.setFileName(fileName);
+            fileResp.setWebPath(webPath);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new CommonException(CommonCodeEnum.DOWNLOAD_FILE_FAILURE, e);
+        } finally {
+            ossComponent.close();
+        }
+        return fileResp;
+    }
+
+}

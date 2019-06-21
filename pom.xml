@@ -13,8 +13,9 @@
     	<module>justing-commons-util</module>
         <module>justing-commons-web</module>
         <module>justing-commons-validation</module>
-        <module>justing-commons-bean</module>
+        <module>justing-commons-model</module>
         <module>justing-commons-cache</module>
+        <module>justing-commons-service</module>
     </modules>
 
     <properties>
@@ -22,6 +23,21 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.11</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.16.20</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
 
     <build>
         <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->

@@ -22,7 +22,7 @@ public @interface Contact {
 	
 	ContactType contactType() default ContactType.ALL;
 
-	String mobilePrefix();
+	String mobilePrefix() default "";
 
 	boolean allowMultiple() default true;
 	

@@ -5,7 +5,12 @@
 
 #项目结构
 justing-commons
- - justing-commons-bean bean??待思考
- - justing-commons-util 工具类集合
- - justing-commons-validation 扩展hibernate-validation
- - justing-commons-web web相关的整合
+ - justing-commons-cache 缓存相关
+ - justing-commons-model 模型（PO,DTO,VO）
+ - justing-commons-service 公共service
+ - justing-commons-util 工具类、公共请求响应、异常等集合
+ - justing-commons-validation 扩展javax.validation
+ - justing-commons-web web相关的整合，包含公共的请求、web工具、过滤器等
+ 
+#TIPS
+本项目关于spring的依赖的scope都是provided

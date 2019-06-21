@@ -21,7 +21,6 @@ public enum CommonCodeEnum implements CodeEnum {
     ENUM_TYPE_ERROR("000105", "枚举类型错误"),
     NOT_VALID_ID("000106", "无效的ID"),
     GET_LOCAL_IP_ERROR("000107", "获取本地IP错误"),
-    FILE_NOT_EXISTS("000108", "文件不存在"),
     //-------签名相关-----
     SIGN_ERROR("000200", "签名错误"),
     CAN_NOT_SIGN_ERROR("000201", "因未知原因导致签名失败"),
@@ -60,6 +59,11 @@ public enum CommonCodeEnum implements CodeEnum {
     UNSUPPORTED_PROTOCOL("000604", "不支持的请求协议"),
     SEND_REQUEST_RESPONSE_FAILURE("000605", "发送请求响应失败，响应码是%s，原因是%s"),
 
+    //-------文件上传相关-----
+    FILE_NOT_EXISTS("000700", "文件不存在"),
+    UPLOAD_FILE_IS_EMPTY("000701", "上传文件为空"),
+    DOWNLOAD_FILE_FAILURE("000702", "下载文件失败"),
+    GET_FILE_SUFFIX_FAILURE("000703", "获取文件后缀失败"),
     ;
 
     public String code;
