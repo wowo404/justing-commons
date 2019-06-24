@@ -43,6 +43,10 @@ public class Response<T> implements Serializable {
         return new Response<>(CommonCodeEnum.SUCCESS.code, CommonCodeEnum.SUCCESS.msg, t);
     }
 
+    public static <T> Response<T> ok(CodeEnum codeEnum, T t) {
+        return new Response<>(codeEnum.getCode(), codeEnum.getMsg(), t);
+    }
+
     public static <T> Response<T> error() {
         return error(CommonCodeEnum.SYSTEM_ERROR);
     }
