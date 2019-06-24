@@ -1,6 +1,7 @@
 package org.justing.commons.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.justing.commons.component.OSSComponent;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
@@ -39,18 +40,17 @@ public class FileService {
         }
         FileResp fileResp = new FileResp();
         String originalFilename = file.getOriginalFilename();
-        String[] split = originalFilename.split("\\.");
-        if (split.length != 2) {
-            String fileName = file.getName();
-            split = fileName.split("\\.");
-            if (split.length != 2) {
-                throw new CommonException(CommonCodeEnum.GET_FILE_SUFFIX_FAILURE);
-            }
+        String suffix = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
+        if (StringUtils.isBlank(suffix)) {
+            suffix = file.getName().substring(file.getName().lastIndexOf(".") + 1);
+        }
+        if (StringUtils.isBlank(suffix)) {
+            throw new CommonException(CommonCodeEnum.GET_FILE_SUFFIX_FAILURE);
         }
         //OSS中的目录/文件夹概念:
         //https://help.aliyun.com/knowledge_detail/39527.html?spm=a2c4g.11186623.2.13.5f9f20begbtAMC
         //生成文件名
-        String fileName = split[1] + "/" + System.nanoTime() + "." + split[1];
+        String fileName = suffix + "/" + System.nanoTime() + "." + suffix;
         ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName);
         try {
             String webPath = ossComponent.upload(file.getInputStream(), fileName, imageURLPrefix);
