@@ -18,12 +18,12 @@ public class CommonException extends RuntimeException {
 
     public CommonException(CodeEnum codeEnum, Object... args) {
         super(String.format(codeEnum.getMsg(), args));
-        this.code = code;
+        this.code = codeEnum.getCode();
     }
 
     public CommonException(CodeEnum codeEnum, Throwable cause) {
         super(codeEnum.getMsg(), cause);
-        this.code = code;
+        this.code = codeEnum.getCode();
     }
 
     public CommonException(Throwable cause) {
