@@ -20,6 +20,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileService {
 
+    @Value("${spring.application.name}")
+    private String projectName;
     @Value("${file.temp.path}")
     private String tempPath;
     @Value("${oss.endpoint}")
@@ -50,7 +52,7 @@ public class FileService {
         //OSS中的目录/文件夹概念:
         //https://help.aliyun.com/knowledge_detail/39527.html?spm=a2c4g.11186623.2.13.5f9f20begbtAMC
         //生成文件名
-        String fileName = suffix + "/" + System.nanoTime() + "." + suffix;
+        String fileName = projectName + "/" + suffix + "/" + System.nanoTime() + "." + suffix;
         ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName);
         try {
             String webPath = ossComponent.upload(file.getInputStream(), fileName, imageURLPrefix);
