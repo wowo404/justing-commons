@@ -2,7 +2,6 @@ package org.justing.commons.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomUtils;
-import org.justing.commons.cache.redis.CommonRedisCode;
 import org.justing.commons.cache.redis.CommonRedisHelper;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
@@ -45,7 +44,7 @@ public class SMSService {
             if (!"dev".equals(activeEnv)) {
                 sendMessage(url, mobile, String.valueOf(code));
             }
-            commonRedisHelper.putCode(CommonRedisCode.CODE + mobile, String.valueOf(code));
+            commonRedisHelper.putCode(mobile, String.valueOf(code));
         } catch (Exception e) {
             throw new CommonException(CommonCodeEnum.HTTP_REQUEST_ERROR, e);
         }
