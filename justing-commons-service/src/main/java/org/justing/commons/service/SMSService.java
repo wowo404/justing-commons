@@ -35,7 +35,7 @@ public class SMSService {
     private Integer appId;
     @Value("${SMS.bizCode}")
     private String bizCode;
-    @Value("${active.env}")
+    @Value("${spring.profiles.active}")
     private String activeEnv;
 
     public String getCode(String mobile) {

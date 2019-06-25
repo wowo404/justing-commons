@@ -72,7 +72,7 @@ public class CommonRedisHelper {
      */
     public void putCode(String key, String value) {
         stringRedisTemplate.opsForValue().set(CommonRedisCode.CODE + key, value);
-        stringRedisTemplate.expire(key, CommonRedisCode.CODE_EXPIRE_TIME, TimeUnit.SECONDS);
+        stringRedisTemplate.expire(CommonRedisCode.CODE + key, CommonRedisCode.CODE_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
@@ -91,7 +91,7 @@ public class CommonRedisHelper {
      */
     public void putToken(String key, Object value) {
         redisTemplate.opsForValue().set(CommonRedisCode.TOKEN + key, value);
-        redisTemplate.expire(key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
+        redisTemplate.expire(CommonRedisCode.TOKEN + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
@@ -144,7 +144,7 @@ public class CommonRedisHelper {
      */
     public void putPermission(String key, Object value) {
         redisTemplate.opsForValue().set(CommonRedisCode.USER_PERMISSION + key, value);
-        redisTemplate.expire(key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
+        redisTemplate.expire(CommonRedisCode.USER_PERMISSION + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
@@ -152,7 +152,7 @@ public class CommonRedisHelper {
      */
     public void putPermissionTree(String key, String value) {
         stringRedisTemplate.opsForValue().set(CommonRedisCode.USER_PERMISSION_TREE + key, value);
-        stringRedisTemplate.expire(key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
+        stringRedisTemplate.expire(CommonRedisCode.USER_PERMISSION_TREE + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
