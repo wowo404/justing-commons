@@ -1,8 +1,7 @@
 package org.justing.commons.util;
 
 import org.junit.Test;
-
-import static org.junit.Assert.*;
+import org.justing.commons.util.crypto.RSA;
 
 public class RSATest {
 

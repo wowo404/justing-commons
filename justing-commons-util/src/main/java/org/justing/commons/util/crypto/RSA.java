@@ -1,4 +1,4 @@
-package org.justing.commons.util;
+package org.justing.commons.util.crypto;
 
 /*
  --------------------------------------------**********--------------------------------------------
