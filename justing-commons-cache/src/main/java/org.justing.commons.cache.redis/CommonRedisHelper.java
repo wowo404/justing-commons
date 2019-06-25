@@ -1,7 +1,6 @@
 package org.justing.commons.cache.redis;
 
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -33,30 +32,15 @@ public class CommonRedisHelper {
     /**
      * @param expireTime 秒为单位
      */
-    public boolean setHash(String key, Map<String, String> value, Long expireTime) {
-        boolean result = false;
-        try {
-            redisTemplate.opsForHash().putAll(key, value);
-            if (expireTime != 0) {
-                redisTemplate.expire(key, expireTime, TimeUnit.SECONDS);
-            }
-            result = true;
-        } catch (Exception e) {
-            e.printStackTrace();
+    public void setHash(String key, Map<String, String> value, Long expireTime) {
+        redisTemplate.opsForHash().putAll(key, value);
+        if (expireTime != 0) {
+            redisTemplate.expire(key, expireTime, TimeUnit.SECONDS);
         }
-        return result;
     }
 
-    public boolean hashIncrement(String key, String field, Long num) {
-        boolean result = false;
-        try {
-            HashOperations<String, String, Object> opsForHash = redisTemplate.opsForHash();
-            opsForHash.increment(key, field, num);
-            result = true;
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return result;
+    public void hashIncrement(String key, String field, Long num) {
+        redisTemplate.opsForHash().increment(key, field, num);
     }
 
     public Map<String, String> getHash(String key) {
@@ -71,8 +55,7 @@ public class CommonRedisHelper {
      * 存入短信验证码
      */
     public void putCode(String key, String value) {
-        stringRedisTemplate.opsForValue().set(CommonRedisCode.CODE + key, value);
-        stringRedisTemplate.expire(CommonRedisCode.CODE + key, CommonRedisCode.CODE_EXPIRE_TIME, TimeUnit.SECONDS);
+        stringRedisTemplate.opsForValue().set(CommonRedisCode.CODE + key, value, CommonRedisCode.CODE_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
@@ -90,8 +73,7 @@ public class CommonRedisHelper {
      * 存入用户token
      */
     public void putToken(String key, Object value) {
-        redisTemplate.opsForValue().set(CommonRedisCode.TOKEN + key, value);
-        redisTemplate.expire(CommonRedisCode.TOKEN + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(CommonRedisCode.TOKEN + key, value, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
     /**
@@ -140,27 +122,12 @@ public class CommonRedisHelper {
     }
 
     /**
-     * 存入用户权限列表
-     */
-    public void putPermission(String key, Object value) {
-        redisTemplate.opsForValue().set(CommonRedisCode.USER_PERMISSION + key, value);
-        redisTemplate.expire(CommonRedisCode.USER_PERMISSION + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
-    }
-
-    /**
      * 存入用户权限列表tree
      */
     public void putPermissionTree(String key, String value) {
         stringRedisTemplate.opsForValue().set(CommonRedisCode.USER_PERMISSION_TREE + key, value);
-        stringRedisTemplate.expire(CommonRedisCode.USER_PERMISSION_TREE + key, CommonRedisCode.TOKEN_EXPIRE_TIME, TimeUnit.SECONDS);
     }
 
-    /**
-     * 获取用户权限列表
-     */
-    public Object getPermission(String key) {
-        return redisTemplate.opsForValue().get(CommonRedisCode.USER_PERMISSION + key);
-    }
     /**
      * 获取用户权限列表Tree
      */
