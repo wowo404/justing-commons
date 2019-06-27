@@ -64,6 +64,7 @@ public enum CommonCodeEnum implements CodeEnum {
     UPLOAD_FILE_IS_EMPTY("000701", "上传文件为空"),
     DOWNLOAD_FILE_FAILURE("000702", "下载文件失败"),
     GET_FILE_SUFFIX_FAILURE("000703", "获取文件后缀失败"),
+    UPLOAD_FILE_SIZE_EXCEEDED("000704", "文件大小超出限制"),
     ;
 
     public String code;

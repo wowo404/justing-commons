@@ -20,9 +20,10 @@ public class HttpClientUtilTest {
 
     @Test
     public void getByStandard() {
-        String url = "https://www.baidu.com/s";
+//        String url = "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=wx2af68394cd63224f&secret=1bb298bdc50099129670d858c169ca64";
+        String url = "https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=22_z4zDDz0uoX5SMyQXE1aIX0GPYjOhUQcf0o1evNhW-QkJDYBYkMuHD6mFIPbhap7_RhdJwJR5lpA4S2-gJSDsOcBQDCbHibHEZ0e8ETXXV-8lFUvwa3uVFSsMiOwuOTb7awtHIJ_pgScT2385DCJjAGAZYF&type=jsapi";
         Map<String, Object> map = new HashMap<>();
-        map.put("wd", "ip");
+//        map.put("wd", "ip");
         String resp = HttpClientUtil.getByStandard(url, null, map, null);
         System.out.println(resp);
     }
