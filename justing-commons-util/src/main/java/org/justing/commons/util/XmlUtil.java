@@ -8,10 +8,11 @@ import javax.xml.transform.stream.StreamSource;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 public class XmlUtil {
 
-    private static final Charset DEFAULT_CHARSET = Charset.forName("GB2312");
+    private static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
 
     /**
      * 获取JAXBContext实例。
