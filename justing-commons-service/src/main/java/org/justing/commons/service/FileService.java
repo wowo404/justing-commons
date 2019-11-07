@@ -37,7 +37,7 @@ public class FileService {
     private static OSSComponent ossComponent = new OSSComponent();
 
     public FileResp upload(MultipartFile file) {
-        if (null == file) {
+        if (null == file || file.isEmpty() || StringUtils.isBlank(file.getOriginalFilename())) {
             throw new CommonException(CommonCodeEnum.UPLOAD_FILE_IS_EMPTY);
         }
         FileResp fileResp = new FileResp();
