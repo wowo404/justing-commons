@@ -44,7 +44,6 @@ public class ComputerInfoUtil {
         } else {
             return getInetAddress(); // 兼容Linux
         }
-
     }
 
     /**
@@ -77,58 +76,34 @@ public class ComputerInfoUtil {
         if (System.getenv("COMPUTERNAME") != null) {
             return System.getenv("COMPUTERNAME");
         } else {
-            return getHostnameByCmd();
+            return CmdUtil.execute("hostname");
         }
-    }
-
-    private static String getHostnameByCmd() {
-        ProcessBuilder builder = new ProcessBuilder("hostname");
-//        builder.redirectErrorStream(true);//是否将标准错误和标准输出合并
-        Process process = null;
-        BufferedReader reader = null;
-        try {
-            process = builder.start();
-            reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            process.waitFor();
-            if (process.exitValue() != 0) {
-                //命令执行失败
-                return null;
-            }
-            return reader.readLine();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        } finally {
-            if (null != reader) {
-                try {
-                    reader.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            if (null != process) {
-                process.destroy();
-            }
-        }
-        return null;
     }
 
     private static String getWebIp() {
         //linux上可以通过curl ifconfig.me命令来获取到，但windows上tracert命令无法获取到
         //所以采用直接解析http://www.ip138.com/内容的方式
-        String url = "http://2019.ip138.com/ic.asp";
-        try {
-            String html = HttpClientUtil.getByStandard(url, null, null, "gb2312");
-            Pattern pattern = Pattern.compile("\\<center\\>您的IP是：\\[(.*?)\\].*\\<\\/center\\>");
-            Matcher matcher = pattern.matcher(html);
-            if (matcher.find()) {
-                return matcher.group(1);
+        String sysType = System.getProperties().getProperty("os.name");
+        if (sysType.toLowerCase().startsWith("win")) {// 如果是Windows系统，获取本地IP地址
+            String url = "http://2019.ip138.com/ic.asp";
+            try {
+                String html = HttpClientUtil.getByStandard(url, null, null, "gb2312");
+                Pattern pattern = Pattern.compile("\\<center\\>您的IP是：\\[(.*?)\\].*\\<\\/center\\>");
+                Matcher matcher = pattern.matcher(html);
+                if (matcher.find()) {
+                    return matcher.group(1);
+                }
+            } catch (Exception e) {
+            } catch (Error e) {
+
             }
-        } catch (Exception e) {
+            return null;
+        } else if (sysType.toLowerCase().startsWith("mac")) {
+            return CmdUtil.execute("curl ifconfig.me");
+        } else {
+            return CmdUtil.execute("curl ifconfig.me");
         }
         //返回null，不要影响到其他方法
-        return null;
     }
 
     @Data
