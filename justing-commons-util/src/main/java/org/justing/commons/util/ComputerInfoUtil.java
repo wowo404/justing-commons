@@ -4,9 +4,6 @@ import lombok.Data;
 import org.justing.commons.exception.CommonException;
 import org.justing.commons.util.http.HttpClientUtil;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.*;
 import java.util.Enumeration;
 import java.util.regex.Matcher;
