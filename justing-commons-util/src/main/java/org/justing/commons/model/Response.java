@@ -51,6 +51,10 @@ public class Response<T> implements Serializable {
         return error(CommonCodeEnum.SYSTEM_ERROR);
     }
 
+    public static <T> Response<T> serverError() {
+        return error(CommonCodeEnum.SERVER_ERROR);
+    }
+
     public static <T> Response<T> error(CodeEnum codeEnum, Object... args) {
         String msg = codeEnum.getMsg();
         if (null != args) {
