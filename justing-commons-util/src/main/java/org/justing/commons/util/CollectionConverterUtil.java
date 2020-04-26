@@ -4,13 +4,15 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.justing.commons.exception.CommonException;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 public class CollectionConverterUtil {
 
-    public static <T, V> void copyProperties(List<T> source, List<V> target, Supplier<V> targetType) {
-        if (null == source) return;
+    public static <T, V> List<V> copyProperties(List<T> source, Supplier<V> targetType) {
+        List<V> target = new ArrayList<>();
+        if (null == source) return target;
         source.forEach(value -> {
             try {
                 V v = targetType.get();
@@ -21,6 +23,7 @@ public class CollectionConverterUtil {
                 throw new CommonException(e);
             }
         });
+        return target;
     }
 
 }
