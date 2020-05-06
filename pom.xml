@@ -16,6 +16,7 @@
         <module>justing-commons-model</module>
         <module>justing-commons-cache</module>
         <module>justing-commons-service</module>
+        <module>justing-commons-base</module>
     </modules>
 
     <properties>
