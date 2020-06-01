@@ -66,6 +66,13 @@ public enum CommonCodeEnum implements CodeEnum {
     DOWNLOAD_FILE_FAILURE("000702", "下载文件失败"),
     GET_FILE_SUFFIX_FAILURE("000703", "获取文件后缀失败"),
     UPLOAD_FILE_SIZE_EXCEEDED("000704", "文件大小超出限制"),
+
+    //-------json相关-----
+    OBJECT_TO_JSON_ERROR("000800","对象转json错误"),
+    OBJECT_TO_JSON_BYTES_ERROR("000800","对象转json bytes错误"),
+    JSON_TO_OBJECT_ERROR("000801","json转对象错误"),
+    JSON_TO_LIST_ERROR("000801","json转List错误"),
+    JSON_TO_MAP_ERROR("000801","json转Map错误"),
     ;
 
     public String code;
