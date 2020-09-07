@@ -84,11 +84,11 @@
 
     <distributionManagement>
         <snapshotRepository>
-            <id>qushi-snapshots</id>
+            <id>qushi-snapshot</id>
             <url>${qushi-snapshot}</url>
         </snapshotRepository>
         <repository>
-            <id>qushi-releases</id>
+            <id>qushi-release</id>
             <url>${qushi-release}</url>
         </repository>
     </distributionManagement>
