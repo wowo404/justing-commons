@@ -84,12 +84,12 @@
 
     <distributionManagement>
         <snapshotRepository>
-            <id>myNexus-snapshots</id>
-            <url>http://47.99.217.240:8081/repository/maven-snapshots/</url>
+            <id>qushi-snapshots</id>
+            <url>${qushi-snapshot}</url>
         </snapshotRepository>
         <repository>
-            <id>myNexus-releases</id>
-            <url>http://47.99.217.240:8081/repository/maven-releases/</url>
+            <id>qushi-releases</id>
+            <url>${qushi-release}</url>
         </repository>
     </distributionManagement>
 

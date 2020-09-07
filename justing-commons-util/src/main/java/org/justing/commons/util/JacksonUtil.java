@@ -3,6 +3,7 @@ package org.justing.commons.util;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.type.ArrayType;
@@ -80,4 +81,19 @@ public class JacksonUtil {
         }
     }
 
+    public static JsonNode stringToJsonNode(String json) {
+        try {
+            return objectMapper.readTree(json);
+        } catch (JsonProcessingException e) {
+            throw new CommonException(CommonCodeEnum.JSON_TO_JSON_NODE_ERROR);
+        }
+    }
+
+    public static <T> T jsonNodeToObject(JsonNode jsonNode, Class<T> clazz) {
+        try {
+            return objectMapper.treeToValue(jsonNode, clazz);
+        } catch (JsonProcessingException e) {
+            throw new CommonException(CommonCodeEnum.JSON_NODE_TO_OBJECT_ERROR);
+        }
+    }
 }
