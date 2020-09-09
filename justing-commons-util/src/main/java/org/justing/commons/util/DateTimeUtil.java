@@ -1,12 +1,7 @@
 package org.justing.commons.util;
 
-import org.justing.commons.exception.CommonException;
-
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Locale;
 
 /**
  * 日期时间计算相关的类
@@ -208,11 +203,12 @@ public final class DateTimeUtil {
 
     /**
      * 计算两个日期相隔的天数
+     *
      * @param start 起始时间
-     * @param end 结束时间
+     * @param end   结束时间
      * @return
      */
-    public static int intervalByDays(Date start, Date end){
+    public static int intervalByDays(Date start, Date end) {
         long intervalMills = end.getTime() - start.getTime();
         return (int) (intervalMills / ONE_DAY_MILLS);
     }
