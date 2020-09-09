@@ -21,7 +21,7 @@ public class SMSController {
 
     @Autowired
     private SMSService smsService;
-    @Value("${active.env}")
+    @Value("${spring.profiles.active}")
     private String activeEnv;
 
     @GetMapping("getCode/{mobile}")
