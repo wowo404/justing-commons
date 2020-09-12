@@ -32,7 +32,7 @@ import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -43,7 +43,6 @@ import java.util.Base64;
 
 public class RSA {
 
-	private static final String CHARSET = "UTF-8";
 	private static final String ALGORITHM = "RSA";
 	/**
 	 * 签名算法
@@ -139,13 +138,8 @@ public class RSA {
 	 */
 	public static String encrypt(String content, String publicKeyBase64, int segmentSize) {
         byte[] srcBytes;
-        try {
-            srcBytes = content.getBytes(CHARSET);
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-            throw new CommonException(e);
-        }
-        return Base64.getEncoder().encodeToString(encryptToByte(srcBytes, publicKeyBase64, segmentSize));
+		srcBytes = content.getBytes(StandardCharsets.UTF_8);
+		return Base64.getEncoder().encodeToString(encryptToByte(srcBytes, publicKeyBase64, segmentSize));
 	}
 
 	public static byte[] encryptToByte(byte[] data, String publicKeyBase64){
