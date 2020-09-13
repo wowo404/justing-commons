@@ -51,6 +51,7 @@ public enum CommonCodeEnum implements CodeEnum {
     ACCOUNT_EXIST_ERROR("000505", "用户已存在"),
     LOGOUT_SUCCESS("000506", "登出成功"),
     LOGIN_FAIL("000507", "登录失败"),
+    EXCESSIVE_ATTEMPTS("000508", "登录尝试次数过多"),
 
     //-------http相关-----
     HTTP_REQUEST_ERROR("000600", "http请求异常"),
