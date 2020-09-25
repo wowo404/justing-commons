@@ -15,6 +15,6 @@ public class OkController {
      */
    @GetMapping("/ok")
     public String healthCheck() {
-        return "smb-ap";
+        return "ok";
     }
 }
