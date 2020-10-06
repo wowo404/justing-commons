@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.type.MapType;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.List;
@@ -52,6 +53,14 @@ public class JacksonUtil {
             return objectMapper.writeValueAsBytes(obj);
         } catch (JsonProcessingException e) {
             throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_BYTES_ERROR);
+        }
+    }
+
+    public static <T> T bytesToObject(byte[] bytes, Class<T> clazz){
+        try {
+            return objectMapper.readValue(bytes, clazz);
+        } catch (IOException e) {
+            throw new CommonException(CommonCodeEnum.JSON_BYTES_TO_OBJECT_ERROR);
         }
     }
 
