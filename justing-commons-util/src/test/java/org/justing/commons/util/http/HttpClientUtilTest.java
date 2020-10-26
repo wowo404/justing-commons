@@ -30,6 +30,10 @@ public class HttpClientUtilTest {
 
     @Test
     public void postJSON() {
+        String url = "http://39.105.165.90:10052/account/login";
+        String json = "{\"mobile\":\"13512345678\",\"password\":\"123456\"}";
+        String result = HttpClientUtil.postJSON(url, null, json, null);
+        System.out.println(result);
     }
 
     @Test

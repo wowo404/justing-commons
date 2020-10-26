@@ -109,7 +109,17 @@ public class HttpClientUtil {
     }
 
     /**
-     * json方式发送请求，返回json
+     * json方式发送请求，返回字符串
+     * @param url
+     * @param json
+     * @return
+     */
+    public static String postJSON(String url, String json){
+        return postJSON(url, null, json, null);
+    }
+
+    /**
+     * json方式发送请求，返回字符串
      *
      * @param url
      * @param headers 请求头
@@ -125,8 +135,16 @@ public class HttpClientUtil {
         return post(url, httpEntity, headers, charset);
     }
 
+    public static String postFormWithFile(String url, Map<String, Object> params){
+        return doPostForm(url, null, params, "multipart/form-data", null);
+    }
+
     public static String postFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, String charset){
         return doPostForm(url, headers, params, "multipart/form-data", charset);
+    }
+
+    public static String postForm(String url, Map<String, Object> params){
+        return doPostForm(url, null, params, "application/x-www-form-urlencoded", null);
     }
 
     public static String postForm(String url, Map<String, String> headers, Map<String, Object> params, String charset){
@@ -352,11 +370,16 @@ public class HttpClientUtil {
         return client;
     }
 
+    private static RequestConfig requestConfig;
+
     private static RequestConfig createRequestConfig() {
         //SocketTimeout指的是两个相邻的数据包的间隔超时时间,比如下载一个比较大的文件,就算耗时很长也不会中断,但是如果两次响应时间间隔超过这个值就会报错
         //ConnectTimeout客户端和服务端建立连接的超时时间,这里最大只能是21s,因为操作系统的tcp进行三次握手时,有它自己的超时时间,即便设置100s也是在21s后报错
         //ConnectionRequestTimeout从连接池获取连接的timeout
-        return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
+        if (null == requestConfig) {
+            return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
+        }
+        return requestConfig;
     }
 
     private static String encode(Object obj) {
