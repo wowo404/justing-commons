@@ -35,10 +35,7 @@ import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.security.*;
 import java.security.cert.CertificateException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * httpClient工具，https情况下接受未信任的证书
@@ -46,22 +43,17 @@ import java.util.Map;
 public class HttpClientUtil {
 
     private static String DEFAULT_CHARSET = "UTF-8";
-    private static List<String> DEFAULT_CER_FILE_NAME_ARRAY = new ArrayList<>();
+    private static Set<String> DEFAULT_CER_FILE_NAME_ARRAY = new HashSet<>();
     private static CloseableHttpClient httpClient;
 
     /**
-     * 如果要是使用不同的https文件名，则调用发送请求前先调用此方法
+     *
+     * 如果要是使用不同的https文件名，则调用发送请求前先调用此方法，调用一次即可，建议放在调用方系统启动时做
      * @param cerFileName https文件，必须放在classpath下
      */
     public static void init(String cerFileName) {
-        if (null != cerFileName) {
+        if (null != cerFileName && !"".equals(cerFileName)) {
             DEFAULT_CER_FILE_NAME_ARRAY.add(cerFileName);
-        }
-        try {
-            httpClient = acceptsUntrustedCertsHttpClient();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new CommonException(e);
         }
     }
 
@@ -309,7 +301,7 @@ public class HttpClientUtil {
 
     /**
      * 创建忽略untrusted https的httpClient，使用PoolingHttpClientConnectionManager
-     * 如果有证书，则必须把证书放在classpath下，并且名称为https.cer
+     * 如果有证书，则必须把证书放在classpath下
      */
     public static CloseableHttpClient acceptsUntrustedCertsHttpClient()
             throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException, IOException, CertificateException, NoSuchProviderException {
