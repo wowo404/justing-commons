@@ -136,12 +136,17 @@ public class HttpClientUtil {
             }
             StringBuilder sb = new StringBuilder();
             for (Map.Entry<String, Object> entry : urlParams.entrySet()) {
-                sb.append("&").append(entry.getKey()).append(encode(entry.getValue()));
+                sb.append("&").append(entry.getKey()).append("=").append(encode(entry.getValue()));
             }
             if (url.endsWith("&")) {
-                url = url.substring(0, url.length() - 1);
+                url += sb.substring(1, sb.length() - 1);
+            } else {
+                if (url.contains("=")) {
+                    url += sb.toString();
+                } else {
+                    url += sb.substring(1, sb.length() - 1);
+                }
             }
-            url += sb.toString();
         }
         return get(url, headers, charset);
     }
@@ -415,7 +420,7 @@ public class HttpClientUtil {
         //ConnectTimeout客户端和服务端建立连接的超时时间,这里最大只能是21s,因为操作系统的tcp进行三次握手时,有它自己的超时时间,即便设置100s也是在21s后报错
         //ConnectionRequestTimeout从连接池获取连接的timeout
         if (null == requestConfig) {
-            return RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
+            requestConfig = RequestConfig.custom().setSocketTimeout(10000).setConnectTimeout(5000).setConnectionRequestTimeout(5000).build();
         }
         return requestConfig;
     }
