@@ -59,6 +59,25 @@ public class HttpClientUtil {
 
     /**
      * restful的get方式发送请求
+     * @param url
+     * @return
+     */
+    public static String getByRestful(String url){
+        return getByRestful(url, null, null, null);
+    }
+
+    /**
+     * restful的get方式发送请求
+     * @param url
+     * @param urlParams
+     * @return
+     */
+    public static String getByRestful(String url, List<Object> urlParams){
+        return getByRestful(url, null, urlParams, null);
+    }
+
+    /**
+     * restful的get方式发送请求
      *
      * @param url
      * @param headers   请求头
@@ -79,6 +98,25 @@ public class HttpClientUtil {
             url += sb.toString();
         }
         return get(url, headers, charset);
+    }
+
+    /**
+     * 标准的get方式发送请求
+     * @param url
+     * @return
+     */
+    public static String getByStandard(String url){
+        return getByStandard(url, null, null, null);
+    }
+
+    /**
+     * 标准的get方式发送请求
+     * @param url
+     * @param urlParams
+     * @return
+     */
+    public static String getByStandard(String url, Map<String, Object> urlParams){
+        return getByStandard(url, null, urlParams, null);
     }
 
     /**
