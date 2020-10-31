@@ -144,7 +144,7 @@ public class HttpClientUtil {
                 if (url.contains("=")) {
                     url += sb.toString();
                 } else {
-                    url += sb.substring(1, sb.length() - 1);
+                    url += sb.substring(1, sb.length());
                 }
             }
         }
