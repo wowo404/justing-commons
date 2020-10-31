@@ -139,7 +139,7 @@ public class HttpClientUtil {
                 sb.append("&").append(entry.getKey()).append("=").append(encode(entry.getValue()));
             }
             if (url.endsWith("&")) {
-                url += sb.substring(1, sb.length() - 1);
+                url += sb.substring(1, sb.length());
             } else {
                 if (url.contains("=")) {
                     url += sb.toString();
