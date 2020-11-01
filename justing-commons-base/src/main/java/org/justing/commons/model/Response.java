@@ -14,8 +14,17 @@ import java.io.Serializable;
 @Setter
 public class Response<T> implements Serializable {
 
+    /**
+     * 返回码
+     */
     private String code;
+    /**
+     * 返回信息
+     */
     private String msg;
+    /**
+     * 返回数据
+     */
     private T data;
 
     private Response() {

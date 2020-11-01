@@ -15,6 +15,12 @@ public class PageReq {
     public static final int DEFAULT_PAGE_NUM = 1;
     public static final int DEFAULT_PAGE_SIZE = 10;
 
+    /**
+     * 页码
+     */
     private int pageNum = DEFAULT_PAGE_NUM;
+    /**
+     * 每页数据量
+     */
     private int pageSize = DEFAULT_PAGE_SIZE;
 }
