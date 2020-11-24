@@ -20,15 +20,14 @@ public class SnowFlake {
      * 每一部分占用的位数
      */
     private final static long SEQUENCE_BIT = 12; //序列号占用的位数
-    private final static long MACHINE_BIT = 8;   //机器标识占用的位数
-    private final static long DATACENTER_BIT = 8;//数据中心占用的位数
+    private final static long MACHINE_BIT = 5;   //机器标识占用的位数
+    private final static long DATACENTER_BIT = 5;//数据中心占用的位数
     /**
      * 每一部分的最大值
      */
-    private final static long MAX_DATACENTER_NUM = -1L ^ (-1L << DATACENTER_BIT);
-    private final static long MAX_MACHINE_NUM = -1L ^ (-1L << MACHINE_BIT);
-    private final static long MAX_SEQUENCE = -1L ^ (-1L << SEQUENCE_BIT);
-
+    private final static long MAX_DATACENTER_NUM = -1L ^ (-1L << DATACENTER_BIT);//31
+    private final static long MAX_MACHINE_NUM = -1L ^ (-1L << MACHINE_BIT);//31
+    private final static long MAX_SEQUENCE = -1L ^ (-1L << SEQUENCE_BIT);//4095
     /**
      * 每一部分向左的位移
      */
@@ -42,9 +41,9 @@ public class SnowFlake {
     private long lastStmp = -1L;//上一次时间戳
 
     /**
-     * MACHINE_BIT最大是8，超过8生成的ID是负数
-     * @param dataCenterId MACHINE_BIT=8时此值范围0-255
-     * @param machineId 同上
+     * MACHINE_BIT和DATACENTER_BIT不能修改，之前改成了8，这是有问题的
+     * @param dataCenterId 最大31
+     * @param machineId 最大31
      */
     public SnowFlake(long dataCenterId, long machineId) {
         if (dataCenterId > MAX_DATACENTER_NUM || dataCenterId < 0) {
@@ -55,10 +54,6 @@ public class SnowFlake {
         }
         this.datacenterId = dataCenterId;
         this.machineId = machineId;
-    }
-
-    public String getNextId() {
-        return String.valueOf(nextId());
     }
 
     /**
