@@ -48,10 +48,11 @@ public enum CommonCodeEnum implements CodeEnum {
     USERNAME_PASSWORD_ERROR("000502", "用户名密码错误"),
     ACCOUNT_FREEZE_ERROR("000503", "账户冻结"),
     CAPTCHA_EMPTY_ERROR("000504", "验证码不能为空"),
-    ACCOUNT_EXIST_ERROR("000505", "用户已存在"),
+    ACCOUNT_EXIST_ERROR("000505", "账户已存在"),
     LOGOUT_SUCCESS("000506", "登出成功"),
     LOGIN_FAIL("000507", "登录失败"),
     EXCESSIVE_ATTEMPTS("000508", "登录尝试次数过多"),
+    ACCOUNT_NOT_EXIST_ERROR("000509", "账户不存在"),
 
     //-------http相关-----
     HTTP_REQUEST_ERROR("000600", "http请求异常"),
