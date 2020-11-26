@@ -13,7 +13,7 @@ public class CollectionConverterUtil {
         if (null == source) return target;
         source.forEach(value -> {
             V v = targetType.get();
-            BeanUtils.copyProperties(v, value);
+            BeanUtils.copyProperties(value, v);
             target.add(v);
         });
         return target;
