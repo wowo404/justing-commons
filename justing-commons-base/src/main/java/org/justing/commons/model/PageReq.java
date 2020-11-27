@@ -1,6 +1,5 @@
 package org.justing.commons.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,11 +18,9 @@ public class PageReq {
     /**
      * 页码
      */
-    @JsonIgnore
     private int pageNum = DEFAULT_PAGE_NUM;
     /**
      * 每页数据量
      */
-    @JsonIgnore
     private int pageSize = DEFAULT_PAGE_SIZE;
 }
