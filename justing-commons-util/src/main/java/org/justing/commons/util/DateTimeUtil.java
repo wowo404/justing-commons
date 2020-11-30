@@ -212,4 +212,15 @@ public final class DateTimeUtil {
         long intervalMills = end.getTime() - start.getTime();
         return (int) (intervalMills / ONE_DAY_MILLS);
     }
+
+    /**
+     * 计算两个日期相隔的毫秒数
+     *
+     * @param start 起始时间
+     * @param end   结束时间
+     * @return
+     */
+    public static long intervalByMilliseconds(Date start, Date end) {
+        return end.getTime() - start.getTime();
+    }
 }
