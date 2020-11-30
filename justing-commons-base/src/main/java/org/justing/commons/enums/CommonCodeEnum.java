@@ -54,6 +54,7 @@ public enum CommonCodeEnum implements CodeEnum {
     EXCESSIVE_ATTEMPTS("000508", "登录尝试次数过多"),
     ACCOUNT_NOT_EXIST_ERROR("000509", "账户不存在"),
     PASSWORD_AND_CONFIRM_PASSWORD_NOT_EQUAL("000510", "密码与确认密码不一致"),
+    CAPTCHA_REQUEST_TOO_FAST("000511", "验证码请求的太快了，请稍候"),
 
     //-------http相关-----
     HTTP_REQUEST_ERROR("000600", "http请求异常"),
