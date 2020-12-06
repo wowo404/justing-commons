@@ -47,8 +47,8 @@ public class HttpClientUtil {
     private static CloseableHttpClient httpClient;
 
     /**
-     *
      * 如果要是使用不同的https文件名，则调用发送请求前先调用此方法，调用一次即可，建议放在调用方系统启动时做
+     *
      * @param cerFileName https文件，必须放在classpath下
      */
     public static void init(String cerFileName) {
@@ -59,20 +59,22 @@ public class HttpClientUtil {
 
     /**
      * restful的get方式发送请求
+     *
      * @param url
      * @return
      */
-    public static String getByRestful(String url){
+    public static String getByRestful(String url) {
         return getByRestful(url, null, null, null);
     }
 
     /**
      * restful的get方式发送请求
+     *
      * @param url
      * @param urlParams
      * @return
      */
-    public static String getByRestful(String url, List<Object> urlParams){
+    public static String getByRestful(String url, List<Object> urlParams) {
         return getByRestful(url, null, urlParams, null);
     }
 
@@ -102,20 +104,22 @@ public class HttpClientUtil {
 
     /**
      * 标准的get方式发送请求
+     *
      * @param url
      * @return
      */
-    public static String getByStandard(String url){
+    public static String getByStandard(String url) {
         return getByStandard(url, null, null, null);
     }
 
     /**
      * 标准的get方式发送请求
+     *
      * @param url
      * @param urlParams
      * @return
      */
-    public static String getByStandard(String url, Map<String, Object> urlParams){
+    public static String getByStandard(String url, Map<String, Object> urlParams) {
         return getByStandard(url, null, urlParams, null);
     }
 
@@ -153,11 +157,12 @@ public class HttpClientUtil {
 
     /**
      * json方式发送请求，返回字符串
+     *
      * @param url
      * @param json
      * @return
      */
-    public static String postJSON(String url, String json){
+    public static String postJSON(String url, String json) {
         return postJSON(url, null, json, null);
     }
 
@@ -178,28 +183,29 @@ public class HttpClientUtil {
         return post(url, httpEntity, headers, charset);
     }
 
-    public static String postFormWithFile(String url, Map<String, Object> params){
-        return doPostForm(url, null, params, "multipart/form-data", null);
+    public static String postFormWithFile(String url, Map<String, Object> params, Map<String, String> fileParams) {
+        return doPostFormWithFile(url, null, params, fileParams, "multipart/form-data", null);
     }
 
-    public static String postFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, String charset){
-        return doPostForm(url, headers, params, "multipart/form-data", charset);
+    public static String postFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, Map<String, String> fileParams, String charset) {
+        return doPostFormWithFile(url, headers, params, fileParams, "multipart/form-data", charset);
     }
 
-    public static String postForm(String url, Map<String, Object> params){
+    public static String postForm(String url, Map<String, Object> params) {
         return doPostForm(url, null, params, "application/x-www-form-urlencoded", null);
     }
 
-    public static String postForm(String url, Map<String, String> headers, Map<String, Object> params, String charset){
+    public static String postForm(String url, Map<String, String> headers, Map<String, Object> params, String charset) {
         return doPostForm(url, headers, params, "application/x-www-form-urlencoded", charset);
     }
 
     /**
      * 表单形式发送请求，返回json
-     *
      * @param url
-     * @param headers 请求头
-     * @param params  form表单内容
+     * @param headers
+     * @param params
+     * @param contentType
+     * @param charset
      * @return
      */
     private static String doPostForm(String url, Map<String, String> headers, Map<String, Object> params, String contentType, String charset) {
@@ -216,11 +222,39 @@ public class HttpClientUtil {
     }
 
     /**
+     * 表单形式发送请求，返回json
+     *
+     * @param url
+     * @param headers 请求头
+     * @param params 普通表单参数
+     * @param fileParams  文件参数，key是input的name，value是文件的绝对路径
+     * @param contentType
+     * @param charset
+     * @return
+     */
+    private static String doPostFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, Map<String, String> fileParams, String contentType, String charset) {
+        if (null == charset) charset = DEFAULT_CHARSET;
+        headers = null == headers ? new HashMap<>() : headers;
+        headers.put("Content-Type", contentType);
+        headers.put("Accept", "application/json, */*");
+        MultipartEntityBuilder multipartEntityBuilder = MultipartEntityBuilder.create();
+        for (Map.Entry<String, String> entry : fileParams.entrySet()) {
+            multipartEntityBuilder.addBinaryBody(entry.getKey(), new File(entry.getValue()));
+        }
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            multipartEntityBuilder.addTextBody(entry.getKey(), String.valueOf(entry.getValue()));
+        }
+        HttpEntity formEntity = multipartEntityBuilder.build();
+        return post(url, formEntity, headers, charset);
+    }
+
+    /**
      * xml方式发送请求，返回字符串（未知格式）
      *
      * @param url
      * @param headers 请求头
      * @param params  request body，xml格式字符串
+     * @param charset
      * @return
      */
     public static String postXML(String url, Map<String, String> headers, String params, String charset) {
