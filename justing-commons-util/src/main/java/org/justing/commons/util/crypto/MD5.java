@@ -56,6 +56,25 @@ public class MD5 {
     }
 
     /**
+     * 对字符串进行MD5加密
+     * @param content
+     * @return 签名的16进制字符串（小写）表示
+     */
+    public static String encryptToHexLow(String content) {
+        return encryptToHexLow(content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * 对字节数组进行MD5加密
+     * @param bytes
+     * @return 签名的16进制字符串表示
+     */
+    public static String encryptToHexLow(byte[] bytes) {
+        // 把密文转换成base64的字符串形式
+        return BytesUtil.bytesToHexLow(encryptToBytes(bytes));
+    }
+
+    /**
      * 对字节数组进行MD5加密
      * @param bytes
      * @return 签名的字节数组
@@ -73,8 +92,8 @@ public class MD5 {
      * @param filePath
      * @return 签名的base64字符串表示
      */
-    public static String getFileSign(String filePath) {
-        return getFileSign(new File(filePath));
+    public static String getFileSignBase64(String filePath) {
+        return getFileSignBase64(new File(filePath));
     }
 
     /**
@@ -82,7 +101,7 @@ public class MD5 {
      * @param file
      * @return 签名的base64字符串表示
      */
-    public static String getFileSign(File file) {
+    public static String getFileSignBase64(File file) {
         byte[] digest = getFileSignBytes(file);
         return Base64.getEncoder().encodeToString(digest);
     }
@@ -90,18 +109,18 @@ public class MD5 {
     /**
      * 获取文件的MD5签名
      * @param filePath
-     * @return 签名的16进制字符串表示
+     * @return 签名的16进制字符串（小写）表示
      */
-    public static String getFileSignHex(String filePath){
-        return getFileSignHex(new File(filePath));
+    public static String getFileSignHexLow(String filePath){
+        return getFileSignHexLow(new File(filePath));
     }
 
     /**
      * 获取文件的MD5签名
      * @param file
-     * @return 签名的16进制字符串表示
+     * @return 签名的16进制字符串（小写）表示
      */
-    public static String getFileSignHex(File file){
+    public static String getFileSignHexLow(File file){
         byte[] bytes = getFileSignBytes(file);
         return BytesUtil.bytesToHexLow(bytes);
     }

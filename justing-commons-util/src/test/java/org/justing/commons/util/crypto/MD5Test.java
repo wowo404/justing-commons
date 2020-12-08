@@ -12,7 +12,7 @@ public class MD5Test {
     public void encrypt() {
         String uuid = UUID.randomUUID().toString().replace("-", "");
         System.out.println(uuid);
-        String encrypt = MD5.encrypt("123456" + uuid);
+        String encrypt = MD5.encryptToHexLow("13456AGBC/*-");
         System.out.println(encrypt);
 
         String fileSign = MD5.getFileSignHex("D:\\soft\\vpn\\ssr-win\\user.rule");
