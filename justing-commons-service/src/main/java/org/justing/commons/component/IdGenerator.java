@@ -36,10 +36,8 @@ public class IdGenerator {
         snowFlake = new SnowFlake(dataCenterId, dataCenterId);
     }
 
-    public String genId() {
-
-        return snowFlake.getNextId();
-
+    public long genId() {
+        return snowFlake.nextId();
     }
 
 }
