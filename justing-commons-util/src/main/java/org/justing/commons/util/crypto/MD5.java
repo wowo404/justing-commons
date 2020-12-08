@@ -2,6 +2,7 @@ package org.justing.commons.util.crypto;
 
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
+import org.justing.commons.util.BytesUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -35,31 +36,87 @@ public class MD5 {
         }
     }
 
+    /**
+     * 对字符串进行MD5加密
+     * @param content
+     * @return 签名的base64字符串表示
+     */
     public static String encrypt(String content) {
         return encrypt(content.getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * 对字节数组进行MD5加密
+     * @param bytes
+     * @return 签名的base64字符串表示
+     */
     public static String encrypt(byte[] bytes) {
+        // 把密文转换成base64的字符串形式
+        return Base64.getEncoder().encodeToString(encryptToBytes(bytes));
+    }
+
+    /**
+     * 对字节数组进行MD5加密
+     * @param bytes
+     * @return 签名的字节数组
+     */
+    public static byte[] encryptToBytes(byte[] bytes){
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
         //MessageDigest对象通过使用 update方法处理数据， 使用指定的byte数组更新摘要
         messageDigest.update(buffer);
         // 摘要更新之后，通过调用digest（）执行哈希计算，获得密文
-        byte[] digest = messageDigest.digest();
-        // 把密文转换成十六进制的字符串形式
-        return Base64.getEncoder().encodeToString(digest);
+        return messageDigest.digest();
     }
 
+    /**
+     * 获取文件的MD5签名
+     * @param filePath
+     * @return 签名的base64字符串表示
+     */
     public static String getFileSign(String filePath) {
         return getFileSign(new File(filePath));
     }
 
+    /**
+     * 获取文件的MD5签名
+     * @param file
+     * @return 签名的base64字符串表示
+     */
     public static String getFileSign(File file) {
+        byte[] digest = getFileSignBytes(file);
+        return Base64.getEncoder().encodeToString(digest);
+    }
+
+    /**
+     * 获取文件的MD5签名
+     * @param filePath
+     * @return 签名的16进制字符串表示
+     */
+    public static String getFileSignHex(String filePath){
+        return getFileSignHex(new File(filePath));
+    }
+
+    /**
+     * 获取文件的MD5签名
+     * @param file
+     * @return 签名的16进制字符串表示
+     */
+    public static String getFileSignHex(File file){
+        byte[] bytes = getFileSignBytes(file);
+        return BytesUtil.bytesToHexLow(bytes);
+    }
+
+    /**
+     * 获取文件的MD5签名
+     * @param file
+     * @return 签名的字节数组
+     */
+    public static byte[] getFileSignBytes(File file){
         try (FileInputStream in = new FileInputStream(file)) {
             FileChannel ch = in.getChannel();
             MappedByteBuffer byteBuffer = ch.map(FileChannel.MapMode.READ_ONLY, 0, file.length());
             messageDigest.update(byteBuffer);
-            byte[] digest = messageDigest.digest();
-            return Base64.getEncoder().encodeToString(digest);
+            return messageDigest.digest();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
             throw new CommonException(e);

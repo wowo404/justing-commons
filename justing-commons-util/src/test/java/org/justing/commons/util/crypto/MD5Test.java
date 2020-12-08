@@ -15,7 +15,7 @@ public class MD5Test {
         String encrypt = MD5.encrypt("123456" + uuid);
         System.out.println(encrypt);
 
-        String fileSign = MD5.getFileSign("D:\\soft\\vpn\\ssr-win\\user.rule");
+        String fileSign = MD5.getFileSignHex("D:\\soft\\vpn\\ssr-win\\user.rule");
         System.out.println(fileSign);
     }
 }
