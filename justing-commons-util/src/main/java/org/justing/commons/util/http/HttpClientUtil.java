@@ -201,6 +201,7 @@ public class HttpClientUtil {
 
     /**
      * 表单形式发送请求，返回json
+     *
      * @param url
      * @param headers
      * @param params
@@ -208,7 +209,7 @@ public class HttpClientUtil {
      * @param charset
      * @return
      */
-    private static String doPostForm(String url, Map<String, String> headers, Map<String, Object> params, String contentType, String charset) {
+    public static String doPostForm(String url, Map<String, String> headers, Map<String, Object> params, String contentType, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         List<NameValuePair> formParams = new ArrayList<>();
         for (Map.Entry<String, Object> entry : params.entrySet()) {
@@ -225,14 +226,14 @@ public class HttpClientUtil {
      * 表单形式发送请求，返回json
      *
      * @param url
-     * @param headers 请求头
-     * @param params 普通表单参数
+     * @param headers     请求头
+     * @param params      普通表单参数
      * @param fileParams  文件参数，key是input的name，value是文件的绝对路径
      * @param contentType
      * @param charset
      * @return
      */
-    private static String doPostFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, Map<String, String> fileParams, String contentType, String charset) {
+    public static String doPostFormWithFile(String url, Map<String, String> headers, Map<String, Object> params, Map<String, String> fileParams, String contentType, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
         headers = null == headers ? new HashMap<>() : headers;
         headers.put("Content-Type", contentType);
@@ -328,25 +329,52 @@ public class HttpClientUtil {
      * 文件上传
      *
      * @param url
-     * @param filePath 待上传的文件路径
-     * @param headers  请求头
-     * @param params   form表单的其他参数
+     * @param fileParams key是input的name，value是文件路径
      * @return
      */
-    public static String uploadFile(String url, String filePath, Map<String, String> headers, Map<String, String> params, String charset) {
+    public static String uploadFile(String url, Map<String, String> fileParams) {
+        return uploadFile(url, fileParams, null, null, null);
+    }
+
+    /**
+     * 文件上传
+     *
+     * @param url
+     * @param fileParams key是input的name，value是文件路径
+     * @param headers    请求头
+     * @param params     form表单的其他参数
+     * @param charset    编码
+     * @return
+     */
+    public static String uploadFile(String url, Map<String, String> fileParams, Map<String, String> headers, Map<String, String> params, String charset) {
         if (null == charset) charset = DEFAULT_CHARSET;
-        File file = new File(filePath);
-        if (!file.exists()) {
-            throw new CommonException(CommonCodeEnum.FILE_NOT_EXISTS);
-        }
         //builder会自动创建Content-Type:multipart/form-data
         MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-        builder.addBinaryBody("file", file, ContentType.MULTIPART_FORM_DATA, file.getName());
-        for (Map.Entry<String, String> entry : params.entrySet()) {
-            builder.addTextBody(entry.getKey(), entry.getValue());
+        for (Map.Entry<String, String> entry : fileParams.entrySet()) {
+            File file = new File(entry.getValue());
+            if (!file.exists()) {
+                throw new CommonException(CommonCodeEnum.FILE_NOT_EXISTS);
+            }
+            builder.addBinaryBody(entry.getKey(), file, ContentType.MULTIPART_FORM_DATA, file.getName());
+        }
+        if (null != params) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                builder.addTextBody(entry.getKey(), entry.getValue());
+            }
         }
         HttpEntity fileEntity = builder.build();
         return post(url, fileEntity, headers, charset);
+    }
+
+    /**
+     * 文件下载
+     *
+     * @param url
+     * @param path 文件保存路径
+     * @return
+     */
+    public static boolean downloadFile(String url, String path) {
+        return downloadFile(url, path, null);
     }
 
     /**

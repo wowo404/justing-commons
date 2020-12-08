@@ -72,6 +72,7 @@ public class FileService {
             fileResp.setOriginalFileName(originalFilename);
             fileResp.setFileName(fileName);
             fileResp.setWebPath(webPath);
+            fileResp.setSuffix(suffix);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
             throw new CommonException(CommonCodeEnum.DOWNLOAD_FILE_FAILURE, e);

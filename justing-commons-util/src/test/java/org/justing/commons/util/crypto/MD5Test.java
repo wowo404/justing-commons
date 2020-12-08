@@ -15,7 +15,7 @@ public class MD5Test {
         String encrypt = MD5.encryptToHexLow("13456AGBC/*-");
         System.out.println(encrypt);
 
-        String fileSign = MD5.getFileSignHex("D:\\soft\\vpn\\ssr-win\\user.rule");
+        String fileSign = MD5.getFileSignHexLow("D:\\soft\\vpn\\ssr-win\\user.rule");
         System.out.println(fileSign);
     }
 }
