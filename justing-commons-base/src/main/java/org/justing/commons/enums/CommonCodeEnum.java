@@ -4,7 +4,7 @@ import org.justing.commons.exception.CodeEnum;
 
 /**
  * WARN:如果正式项目中要用，则要扩展CodeEnum
- *
+ * <p>
  * 通用的错误信息enum，以00开头，扩展的enum则以其他数字开头
  *
  * @author liuzhangsheng
@@ -27,6 +27,7 @@ public enum CommonCodeEnum implements CodeEnum {
     CAN_NOT_SIGN_ERROR("000201", "因未知原因导致签名失败"),
     TOKEN_ERROR("000202", "token错误"),
     TOKEN_OVER_LIMIT("000203", "token调用次数超限"),
+    INIT_MD5_ERROR("000204", "md5初始化失败"),
 
     //-------参数相关-----
     PARAM_ERROR("000300", "参数错误"),
@@ -40,7 +41,7 @@ public enum CommonCodeEnum implements CodeEnum {
     MESSAGE_TYPE_ERROR("000403", "消息类型错误"),
     UNAUTHORIZED_ERROR("000404", "无操作权限"),
     REQUEST_LONG("000405", "请求时间失效"),
-    REQUEST_REPEAT("000406","请勿重复提交请求"),
+    REQUEST_REPEAT("000406", "请勿重复提交请求"),
 
     //-------登录、账户、权限相关-----
     LOGIN_SUCCESS("000500", "登录成功"),
@@ -73,19 +74,20 @@ public enum CommonCodeEnum implements CodeEnum {
     ERROR_GET_UPLOAD_FILE_STREAM("000705", "获取上传文件流时出现异常"),
 
     //-------json相关-----
-    OBJECT_TO_JSON_ERROR("000800","对象转json错误"),
-    OBJECT_TO_JSON_BYTES_ERROR("000800","对象转json bytes错误"),
-    JSON_BYTES_TO_OBJECT_ERROR("000801","json bytes转对象错误"),
-    JSON_TO_OBJECT_ERROR("000802","json转对象错误"),
-    JSON_TO_LIST_ERROR("000803","json转List错误"),
-    JSON_TO_MAP_ERROR("000804","json转Map错误"),
-    JSON_TO_JSON_NODE_ERROR("000805","json转JsonNode错误"),
-    JSON_NODE_TO_OBJECT_ERROR("000806","jsonNode转对象错误"),
+    OBJECT_TO_JSON_ERROR("000800", "对象转json错误"),
+    OBJECT_TO_JSON_BYTES_ERROR("000800", "对象转json bytes错误"),
+    JSON_BYTES_TO_OBJECT_ERROR("000801", "json bytes转对象错误"),
+    JSON_TO_OBJECT_ERROR("000802", "json转对象错误"),
+    JSON_TO_LIST_ERROR("000803", "json转List错误"),
+    JSON_TO_MAP_ERROR("000804", "json转Map错误"),
+    JSON_TO_JSON_NODE_ERROR("000805", "json转JsonNode错误"),
+    JSON_NODE_TO_OBJECT_ERROR("000806", "jsonNode转对象错误"),
     ;
 
     public String code;
     public String msg;
-    CommonCodeEnum(String code, String msg){
+
+    CommonCodeEnum(String code, String msg) {
         this.code = code;
         this.msg = msg;
     }

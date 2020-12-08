@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * file service
  *
@@ -35,6 +38,15 @@ public class FileService {
     @Value("${oss.pictureURLPrefix}")
     private String imageURLPrefix;
     private static OSSComponent ossComponent = new OSSComponent();
+
+    public List<FileResp> upload(List<MultipartFile> files){
+        List<FileResp> list = new ArrayList<>(files.size());
+        for (MultipartFile file : files) {
+            FileResp fileResp = upload(file);
+            list.add(fileResp);
+        }
+        return list;
+    }
 
     public FileResp upload(MultipartFile file) {
         if (null == file || file.isEmpty() || StringUtils.isBlank(file.getOriginalFilename())) {
