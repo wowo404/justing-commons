@@ -64,9 +64,10 @@ public class HttpClientUtilTest {
         if (!resp.contains("0")){
             return;
         }
-        String filePath = "/Users/liuzhangsheng/Desktop/test.png";
+        Map<String, String> fileParams = new HashMap<>();
+        fileParams.put("file", "/Users/liuzhangsheng/Desktop/test.png");
         Map<String, String> params = new HashMap<>();
-        String fileUploadResp = HttpClientUtil.uploadFile(uploadUrl, filePath, headers, params, null);
+        String fileUploadResp = HttpClientUtil.uploadFile(uploadUrl, fileParams, headers, params, null);
         System.out.println(fileUploadResp);
     }
 
