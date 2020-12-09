@@ -12,9 +12,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * javabean与map的转换
+ */
 public class BeanMapTransferUtil {
 
-    public <T> T mapToBean(Map<String, Object> map, Supplier<T> targetType) {
+    public static <T> T mapToBean(Map<String, Object> map, Supplier<T> targetType) {
         try {
             T t = targetType.get();
             BeanInfo beanInfo = Introspector.getBeanInfo(t.getClass());
@@ -34,7 +37,7 @@ public class BeanMapTransferUtil {
         }
     }
 
-    public <T> Map<String, Object> beanToMap(T t) {
+    public static <T> Map<String, Object> beanToMap(T t) {
         try {
             Map<String, Object> map = new HashMap<>();
             BeanInfo beanInfo = Introspector.getBeanInfo(t.getClass());
