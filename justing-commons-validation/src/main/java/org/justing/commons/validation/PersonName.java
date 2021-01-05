@@ -6,7 +6,7 @@ import java.lang.annotation.*;
 
 /**
  * 姓名校验
- * 支持输入英文字符、中文字符和全角“·”，最多可输入40个字符，例：张三/Julian/拖拉夫斯基·列宁/John·Williams
+ * 支持输入英文字母、汉字和全角“·”，可输入2-40个字符，例：张三/Julian/拖拉夫斯基·列宁/John·Williams
  * @author liuzhsh
  */
 @Constraint(validatedBy = {PersonNameValidator.class})
@@ -15,7 +15,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface PersonName {
 
-	String message() default "请输入格式正确的姓名";
+	String message() default "姓名的格式：支持输入英文字母、汉字和全角“·”，可输入2-40个字符，例：张三/Julian/拖拉夫斯基·列宁/John·Williams";
 
 	Class<?>[] groups() default { };
 
