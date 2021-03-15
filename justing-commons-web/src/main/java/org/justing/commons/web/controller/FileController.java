@@ -1,16 +1,16 @@
 package org.justing.commons.web.controller;
 
+import org.justing.commons.model.FileResp;
 import org.justing.commons.model.Response;
 import org.justing.commons.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import java.util.List;
 
 /**
  * 文件上传下载controller
@@ -25,9 +25,34 @@ public class FileController {
     @Autowired
     private FileService fileService;
 
+    /**
+     * 文件上传，上传后不做任何处理
+     * @param files
+     * @return
+     */
     @PostMapping("upload")
-    public Response upload(MultipartFile file){
-        return Response.ok(fileService.upload(file));
+    public Response<List<FileResp>> upload(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 0));
+    }
+
+    /**
+     * 图片上传，等比例缩放
+     * @param files
+     * @return
+     */
+    @PostMapping("uploadResize")
+    public Response<List<FileResp>> uploadResize(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 1));
+    }
+
+    /**
+     * 图片上传，裁剪
+     * @param files
+     * @return
+     */
+    @PostMapping("uploadCut")
+    public Response<List<FileResp>> uploadCut(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 2));
     }
 
     @GetMapping("download")

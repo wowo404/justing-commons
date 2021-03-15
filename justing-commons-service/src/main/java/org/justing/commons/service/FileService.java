@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * file service
  *
@@ -36,7 +39,21 @@ public class FileService {
     private String imageURLPrefix;
     private static OSSComponent ossComponent = new OSSComponent();
 
-    public FileResp upload(MultipartFile file) {
+    /**
+     * 文件上传
+     * @param files
+     * @param type 操作类型，0-原图，1-等比例缩放，2-裁剪
+     * @return
+     */
+    public List<FileResp> upload(List<MultipartFile> files, Integer type){
+        List<FileResp> list = new ArrayList<>(files.size());
+        for (MultipartFile file : files) {
+            list.add(upload(file, type));
+        }
+        return list;
+    }
+
+    public FileResp upload(MultipartFile file, Integer type) {
         if (null == file || file.isEmpty() || StringUtils.isBlank(file.getOriginalFilename())) {
             throw new CommonException(CommonCodeEnum.UPLOAD_FILE_IS_EMPTY);
         }
