@@ -26,26 +26,33 @@ public class FileController {
     private FileService fileService;
 
     /**
-     * 多文件上传
-     * input的name是同一个
+     * 文件上传，上传后不做任何处理
      * @param files
      * @return
      */
     @PostMapping("upload")
-    public Response<List<FileResp>> upload(@RequestParam("file") List<MultipartFile> files){
-        return Response.ok(fileService.upload(files));
+    public Response<List<FileResp>> upload(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 0));
     }
 
     /**
-     * 多文件上传
-     * input的name是不同的
+     * 图片上传，等比例缩放
      * @param files
      * @return
      */
-    @PostMapping("uploadDifferent")
-    public Response<List<FileResp>> upload(@RequestParam("file") List<MultipartFile> files, @RequestParam("image") List<MultipartFile> images){
-        files.addAll(images);
-        return Response.ok(fileService.upload(files));
+    @PostMapping("uploadResize")
+    public Response<List<FileResp>> uploadResize(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 1));
+    }
+
+    /**
+     * 图片上传，裁剪
+     * @param files
+     * @return
+     */
+    @PostMapping("uploadCut")
+    public Response<List<FileResp>> uploadCut(@RequestParam("uploadFile") List<MultipartFile> files){
+        return Response.ok(fileService.upload(files, 2));
     }
 
     @GetMapping("download")

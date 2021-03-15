@@ -39,16 +39,21 @@ public class FileService {
     private String imageURLPrefix;
     private static OSSComponent ossComponent = new OSSComponent();
 
-    public List<FileResp> upload(List<MultipartFile> files){
+    /**
+     * 文件上传
+     * @param files
+     * @param type 操作类型，0-原图，1-等比例缩放，2-裁剪
+     * @return
+     */
+    public List<FileResp> upload(List<MultipartFile> files, Integer type){
         List<FileResp> list = new ArrayList<>(files.size());
         for (MultipartFile file : files) {
-            FileResp fileResp = upload(file);
-            list.add(fileResp);
+            list.add(upload(file, type));
         }
         return list;
     }
 
-    public FileResp upload(MultipartFile file) {
+    public FileResp upload(MultipartFile file, Integer type) {
         if (null == file || file.isEmpty() || StringUtils.isBlank(file.getOriginalFilename())) {
             throw new CommonException(CommonCodeEnum.UPLOAD_FILE_IS_EMPTY);
         }
