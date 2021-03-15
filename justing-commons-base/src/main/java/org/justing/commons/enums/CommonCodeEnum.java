@@ -72,6 +72,8 @@ public enum CommonCodeEnum implements CodeEnum {
     GET_FILE_SUFFIX_FAILURE("000703", "获取文件后缀失败"),
     UPLOAD_FILE_SIZE_EXCEEDED("000704", "文件大小超出限制"),
     ERROR_GET_UPLOAD_FILE_STREAM("000705", "获取上传文件流时出现异常"),
+    SUPPORT_IMAGE_TYPE_ERROR("000706", "不支持的图片类型"),
+    UPLOAD_FILE_ERROR_GET_URL("000707", "文件上传后获取链接失败"),
 
     //-------json相关-----
     OBJECT_TO_JSON_ERROR("000800", "对象转json错误"),

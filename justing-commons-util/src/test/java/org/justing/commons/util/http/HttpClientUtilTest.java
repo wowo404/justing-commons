@@ -73,5 +73,7 @@ public class HttpClientUtilTest {
 
     @Test
     public void downloadFile() {
+        String url = "http://education-live.oss-cn-beijing.aliyuncs.com/note-api/20210114/jpg/9278759885371173.jpg?Expires=1925926373&OSSAccessKeyId=LTAI4GF9egcA7vfQSU7iFEB2&Signature=FNJLGvBEeRjgQIMHzsjGDJyXwcs%3D";
+        HttpClientUtil.downloadFile(url, "D:\\funny\\downloads\\9278759885371173.jpg");
     }
 }

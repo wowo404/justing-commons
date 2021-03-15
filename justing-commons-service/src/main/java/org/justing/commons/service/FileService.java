@@ -35,8 +35,8 @@ public class FileService {
     private String accessKeySecret;
     @Value("${oss.bucketName}")
     private String commonBucketName;
-    @Value("${oss.pictureURLPrefix}")
-    private String imageURLPrefix;
+    @Value("${oss.fileURLPrefix}")
+    private String fileURLPrefix;
     private static OSSComponent ossComponent = new OSSComponent();
 
     /**
@@ -70,9 +70,18 @@ public class FileService {
         //https://help.aliyun.com/knowledge_detail/39527.html?spm=a2c4g.11186623.2.13.5f9f20begbtAMC
         //生成文件名
         String fileName = projectName + "/" + suffix + "/" + System.nanoTime() + "." + suffix;
-        ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName);
         try {
-            String webPath = ossComponent.upload(file.getInputStream(), fileName, imageURLPrefix);
+            String webPath = "";
+            if (type == 0) {
+                ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName, fileURLPrefix);
+                webPath = ossComponent.upload(file.getInputStream(), fileName);
+            } else if (type == 1) {//缩放
+                ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName, fileURLPrefix, 690, 349, 90);
+                webPath = ossComponent.uploadResize(file.getInputStream(), fileName);
+            } else if (type == 2) {//裁剪
+                ossComponent.init(endpoint, accessKeyId, accessKeySecret, commonBucketName, fileURLPrefix, 690, 349, 90);
+                webPath = ossComponent.uploadCut(file.getInputStream(), fileName);
+            }
 
             fileResp.setOriginalFileName(originalFilename);
             fileResp.setFileName(fileName);
