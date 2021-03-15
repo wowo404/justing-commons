@@ -55,6 +55,18 @@ public class FileController {
         return Response.ok(fileService.upload(files, 2));
     }
 
+    /**
+     * 多文件上传，图片不做任何处理
+     * input的name是不同的
+     * @param files
+     * @return
+     */
+    @PostMapping("uploadDifferent")
+    public Response<List<FileResp>> upload(@RequestParam("file") List<MultipartFile> files, @RequestParam("image") List<MultipartFile> images){
+        files.addAll(images);
+        return Response.ok(fileService.upload(files, 0));
+    }
+
     @GetMapping("download")
     public ResponseEntity<StreamingResponseBody> download(){
         StreamingResponseBody body = outputStream -> {
