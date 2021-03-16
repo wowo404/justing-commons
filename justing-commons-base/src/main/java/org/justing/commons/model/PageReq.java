@@ -23,4 +23,12 @@ public class PageReq {
      * 每页数据量
      */
     private int pageSize = DEFAULT_PAGE_SIZE;
+    /**
+     * 排序方式：asc，desc
+     */
+    private String order;
+    /**
+     * 排序字段
+     */
+    private String orderField;
 }
