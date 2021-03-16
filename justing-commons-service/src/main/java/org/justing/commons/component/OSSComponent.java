@@ -126,6 +126,12 @@ public class OSSComponent {
             throw new CommonException(CommonCodeEnum.ERROR_GET_UPLOAD_FILE_STREAM);
         }
         this.cupImage(objectName, targetWidth, targetHeight, targetQuality);
+        if (StringUtils.isNotBlank(fileURLPrefix)) {
+            if (!fileURLPrefix.endsWith("/") && !objectName.startsWith("/")) {
+                objectName = "/" + objectName;
+            }
+            return fileURLPrefix + objectName;
+        }
         return this.generateUrl(bucketName, objectName);
     }
 
@@ -150,6 +156,12 @@ public class OSSComponent {
             throw new CommonException(CommonCodeEnum.ERROR_GET_UPLOAD_FILE_STREAM);
         }
         this.resizeImage(objectName, targetWidth, targetQuality);
+        if (StringUtils.isNotBlank(fileURLPrefix)) {
+            if (!fileURLPrefix.endsWith("/") && !objectName.startsWith("/")) {
+                objectName = "/" + objectName;
+            }
+            return fileURLPrefix + objectName;
+        }
         return this.generateUrl(bucketName, objectName);
     }
 
