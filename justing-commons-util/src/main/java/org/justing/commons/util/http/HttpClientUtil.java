@@ -102,6 +102,33 @@ public class HttpClientUtil {
         return get(url, headers, charset);
     }
 
+    public static InputStream getByRestfulReturnStream(String url, List<Object> urlParams) {
+        return getByRestfulReturnStream(url, null, urlParams);
+    }
+
+    /**
+     * restful的get方式发送请求
+     *
+     * @param url
+     * @param headers   请求头
+     * @param urlParams 要附在url上的value参数
+     * @return
+     */
+    public static InputStream getByRestfulReturnStream(String url, Map<String, String> headers, List<Object> urlParams) {
+        //http://www.abc.com/a.html/1/2/3
+        if (null != urlParams) {
+            StringBuilder sb = new StringBuilder();
+            for (Object param : urlParams) {
+                sb.append("/").append(encode(param));
+            }
+            if (url.endsWith("/")) {
+                url = url.substring(0, url.length() - 1);
+            }
+            url += sb.toString();
+        }
+        return get(url, headers);
+    }
+
     /**
      * 标准的get方式发送请求
      *
@@ -155,6 +182,45 @@ public class HttpClientUtil {
         return get(url, headers, charset);
     }
 
+    public static InputStream getByStandardReturnStream(String url) {
+        return getByStandardReturnStream(url, null, null);
+    }
+
+    public static InputStream getByStandardReturnStream(String url, Map<String, String> headers) {
+        return getByStandardReturnStream(url, headers, null);
+    }
+
+    /**
+     * 标准的get方式发送请求
+     *
+     * @param url
+     * @param headers   请求头
+     * @param urlParams 要附在url上的key和value参数
+     * @return
+     */
+    public static InputStream getByStandardReturnStream(String url, Map<String, String> headers, Map<String, Object> urlParams) {
+        //http://www.abc.com/a.html?a=1&b=1
+        if (null != urlParams) {
+            if (!url.contains("?")) {
+                url += "?";
+            }
+            StringBuilder sb = new StringBuilder();
+            for (Map.Entry<String, Object> entry : urlParams.entrySet()) {
+                sb.append("&").append(entry.getKey()).append("=").append(encode(entry.getValue()));
+            }
+            if (url.endsWith("&")) {
+                url += sb.substring(1, sb.length());
+            } else {
+                if (url.contains("=")) {
+                    url += sb.toString();
+                } else {
+                    url += sb.substring(1, sb.length());
+                }
+            }
+        }
+        return get(url, headers);
+    }
+
     /**
      * json方式发送请求，返回字符串
      *
@@ -164,6 +230,10 @@ public class HttpClientUtil {
      */
     public static String postJSON(String url, String json) {
         return postJSON(url, null, json, null);
+    }
+
+    public static String postJSON(String url, Map<String, String> headers, String json) {
+        return postJSON(url, headers, json, null);
     }
 
     /**
@@ -183,6 +253,31 @@ public class HttpClientUtil {
         return post(url, httpEntity, headers, charset);
     }
 
+    public static InputStream postJSONReturnStream(String url, String json) {
+        return postJSONReturnStream(url, null, json, null);
+    }
+
+    public static InputStream postJSONReturnStream(String url, Map<String, String> headers, String json) {
+        return postJSONReturnStream(url, headers, json, null);
+    }
+
+    /**
+     * json方式发送请求，返回字节流
+     *
+     * @param url
+     * @param headers 请求头
+     * @param json    request body，json格式字符串
+     * @return
+     */
+    public static InputStream postJSONReturnStream(String url, Map<String, String> headers, String json, String charset) {
+        if (null == charset) charset = DEFAULT_CHARSET;
+        HttpEntity httpEntity = new StringEntity(json, charset);
+        headers = null == headers ? new HashMap<>() : headers;
+        headers.put("Content-Type", "application/json");
+//        headers.put("Accept", "application/json, */*");//不指定即可
+        return post(url, httpEntity, headers);
+    }
+
     public static String postFormWithFile(String url, Map<String, Object> params, Map<String, String> fileParams) {
         return doPostFormWithFile(url, null, params, fileParams, "multipart/form-data", null);
     }
@@ -200,7 +295,7 @@ public class HttpClientUtil {
     }
 
     /**
-     * 表单形式发送请求，返回json
+     * 表单形式发送请求，返回字符串
      *
      * @param url
      * @param headers
@@ -220,6 +315,37 @@ public class HttpClientUtil {
         headers.put("Accept", "application/json, */*");
         HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
         return post(url, formEntity, headers, charset);
+    }
+
+    public static InputStream postFormReturnStream(String url, Map<String, Object> params) {
+        return doPostFormReturnStream(url, null, params, "application/x-www-form-urlencoded", null);
+    }
+
+    public static InputStream postFormReturnStream(String url, Map<String, String> headers, Map<String, Object> params, String charset) {
+        return doPostFormReturnStream(url, headers, params, "application/x-www-form-urlencoded", charset);
+    }
+
+    /**
+     * 表单形式发送请求，返回字节流
+     *
+     * @param url
+     * @param headers
+     * @param params
+     * @param contentType
+     * @param charset
+     * @return
+     */
+    public static InputStream doPostFormReturnStream(String url, Map<String, String> headers, Map<String, Object> params, String contentType, String charset) {
+        if (null == charset) charset = DEFAULT_CHARSET;
+        List<NameValuePair> formParams = new ArrayList<>();
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            formParams.add(new BasicNameValuePair(entry.getKey(), String.valueOf(entry.getValue())));
+        }
+        headers = null == headers ? new HashMap<>() : headers;
+        headers.put("Content-Type", contentType);
+//        headers.put("Accept", "*/*");//不指定即可
+        HttpEntity formEntity = new UrlEncodedFormEntity(formParams, Charset.forName(charset));
+        return post(url, formEntity, headers);
     }
 
     /**
@@ -280,6 +406,17 @@ public class HttpClientUtil {
         return transfer(response, charset);
     }
 
+    private static InputStream get(String url, Map<String, String> headers) {
+        HttpGet httpGet = new HttpGet(url);
+        if (null != headers) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                httpGet.addHeader(entry.getKey(), entry.getValue());
+            }
+        }
+        CloseableHttpResponse response = execute(httpGet);
+        return transfer(response);
+    }
+
     private static String post(String url, HttpEntity httpEntity, Map<String, String> headers, String charset) {
         HttpPost httpPost = new HttpPost(url);
         if (null != headers) {
@@ -292,6 +429,18 @@ public class HttpClientUtil {
         return transfer(response, charset);
     }
 
+    private static InputStream post(String url, HttpEntity httpEntity, Map<String, String> headers) {
+        HttpPost httpPost = new HttpPost(url);
+        if (null != headers) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                httpPost.addHeader(entry.getKey(), entry.getValue());
+            }
+        }
+        httpPost.setEntity(httpEntity);
+        CloseableHttpResponse response = execute(httpPost);
+        return transfer(response);
+    }
+
     /**
      * 响应码非200，直接抛出异常
      */
@@ -301,6 +450,22 @@ public class HttpClientUtil {
             try {
                 //WARNING:如果响应head的content-type中带有charset，则这里传入的charset无效
                 return EntityUtils.toString(response.getEntity(), Charset.forName(charset));
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new CommonException(e);
+            }
+        } else {
+            String code = String.valueOf(statusLine.getStatusCode());
+            String reason = statusLine.getReasonPhrase();
+            throw new CommonException(CommonCodeEnum.SEND_REQUEST_RESPONSE_FAILURE, code, reason);
+        }
+    }
+
+    private static InputStream transfer(CloseableHttpResponse response) {
+        StatusLine statusLine = response.getStatusLine();
+        if (statusLine.getStatusCode() == HttpStatus.SC_OK) {
+            try {
+                return response.getEntity().getContent();
             } catch (Exception e) {
                 e.printStackTrace();
                 throw new CommonException(e);
