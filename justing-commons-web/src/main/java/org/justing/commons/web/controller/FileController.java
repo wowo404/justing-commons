@@ -15,6 +15,7 @@ import java.util.List;
 
 /**
  * 文件上传下载controller
+ * TODO:遗留问题：在operation中引入了此模块，如果Mapping中不写produces，返回的是xml，看日志没有使用MappingToJson，使用的是MappingToXml，why？？
  *
  * @author liuzhangsheng
  * @create 2019/3/31
