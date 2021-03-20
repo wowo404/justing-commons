@@ -2,12 +2,9 @@ package org.justing.commons.util;
 
 import lombok.Data;
 import org.justing.commons.exception.CommonException;
-import org.justing.commons.util.http.HttpClientUtil;
 
 import java.net.*;
 import java.util.Enumeration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.justing.commons.enums.CommonCodeEnum.GET_LOCAL_IP_ERROR;
 
@@ -79,26 +76,27 @@ public class ComputerInfoUtil {
 
     private static String getWebIp() {
         //linux上可以通过curl ifconfig.me命令来获取到，但windows上tracert命令无法获取到
+        //在Windows上也可以在cmd中使用curl命令，curl ifconfig.me 或 curl ipv4.icanhazip.com 或 curl ifconfig.io 或 curl httpbin.org/ip
         //所以采用直接解析http://www.ip138.com/内容的方式
         String sysType = System.getProperties().getProperty("os.name");
         if (sysType.toLowerCase().startsWith("win")) {// 如果是Windows系统，获取本地IP地址
-            String url = "http://2019.ip138.com/ic.asp";
-            try {
-                String html = HttpClientUtil.getByStandard(url, null, null, "gb2312");
-                Pattern pattern = Pattern.compile("\\<center\\>您的IP是：\\[(.*?)\\].*\\<\\/center\\>");
-                Matcher matcher = pattern.matcher(html);
-                if (matcher.find()) {
-                    return matcher.group(1);
-                }
-            } catch (Exception e) {
-            } catch (Error e) {
-
-            }
-            return null;
+//            String url = "https://www.ip138.com";
+//            try {
+//                String html = HttpClientUtil.getByStandard(url, null, null, "gb2312");
+//                Pattern pattern = Pattern.compile("\\<center\\>您的IP是：\\[(.*?)\\].*\\<\\/center\\>");
+//                Matcher matcher = pattern.matcher(html);
+//                if (matcher.find()) {
+//                    return matcher.group(1);
+//                }
+//            } catch (Exception e) {
+//            } catch (Error e) {
+//
+//            }
+            return CmdUtil.execute("curl", "ifconfig.me");
         } else if (sysType.toLowerCase().startsWith("mac")) {
-            return CmdUtil.execute("curl ifconfig.me");
+            return CmdUtil.execute("curl", "ifconfig.me");
         } else {
-            return CmdUtil.execute("curl ifconfig.me");
+            return CmdUtil.execute("curl", "ifconfig.me");
         }
         //返回null，不要影响到其他方法
     }

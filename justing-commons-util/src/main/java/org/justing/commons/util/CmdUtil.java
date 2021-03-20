@@ -6,7 +6,12 @@ import java.io.InputStreamReader;
 
 public class CmdUtil {
 
-    public static String execute(String cmd) {
+    /**
+     * warning：命令和参数必须分开传
+     * @param cmd
+     * @return
+     */
+    public static String execute(String... cmd) {
         ProcessBuilder builder = new ProcessBuilder(cmd);
 //        builder.redirectErrorStream(true);//是否将标准错误和标准输出合并
         Process process = null;
