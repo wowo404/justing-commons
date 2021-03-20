@@ -30,6 +30,7 @@ public class FileController {
      * @param files
      * @return
      */
+    @ResponseBody//在springboot1.x中只使用了RestController无法返回json
     @PostMapping("upload")
     public Response<List<FileResp>> upload(@RequestParam("uploadFile") List<MultipartFile> files){
         return Response.ok(fileService.upload(files, 0));
@@ -40,6 +41,7 @@ public class FileController {
      * @param files
      * @return
      */
+    @ResponseBody
     @PostMapping("uploadResize")
     public Response<List<FileResp>> uploadResize(@RequestParam("uploadFile") List<MultipartFile> files){
         return Response.ok(fileService.upload(files, 1));
@@ -50,6 +52,7 @@ public class FileController {
      * @param files
      * @return
      */
+    @ResponseBody
     @PostMapping("uploadCut")
     public Response<List<FileResp>> uploadCut(@RequestParam("uploadFile") List<MultipartFile> files){
         return Response.ok(fileService.upload(files, 2));
@@ -61,6 +64,7 @@ public class FileController {
      * @param files
      * @return
      */
+    @ResponseBody
     @PostMapping("uploadDifferent")
     public Response<List<FileResp>> upload(@RequestParam("file") List<MultipartFile> files, @RequestParam("image") List<MultipartFile> images){
         files.addAll(images);

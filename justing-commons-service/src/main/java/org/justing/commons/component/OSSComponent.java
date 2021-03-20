@@ -276,13 +276,19 @@ public class OSSComponent {
     }
 
     public boolean delete(String objectName) {
-        ossClient.deleteObject(bucketName, objectName);
-        ossClient.shutdown();
-        return true;
+        if (null != ossClient) {
+            ossClient.deleteObject(bucketName, objectName);
+            ossClient.shutdown();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void close() {
-        ossClient.shutdown();
+        if (null != ossClient) {
+            ossClient.shutdown();
+        }
     }
 
 }
