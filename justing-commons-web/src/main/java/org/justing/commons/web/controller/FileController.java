@@ -6,6 +6,7 @@ import org.justing.commons.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -19,7 +20,7 @@ import java.util.List;
  * @create 2019/3/31
  */
 @RequestMapping("file")
-@RestController
+@Controller
 public class FileController {
 
     @Autowired
