@@ -53,7 +53,9 @@ public class FileService {
         return list;
     }
 
-    public FileResp upload(MultipartFile file, Integer type) {
+    //并发情况下，只有一个文件上传成功，报的是连接异常，被关闭了，这可能跟ossComponent是类变量有关
+    //所以这里加上synchronized，但这并不是很好的解决办法
+    public synchronized FileResp upload(MultipartFile file, Integer type) {
         if (null == file || file.isEmpty() || StringUtils.isBlank(file.getOriginalFilename())) {
             throw new CommonException(CommonCodeEnum.UPLOAD_FILE_IS_EMPTY);
         }
