@@ -13,9 +13,10 @@ public class FileUtil {
 
     /**
      * 读取文件内容
-     * @param filePath 文件路径
+     *
+     * @param filePath   文件路径
      * @param skipLength 跳过不读取的长度
-     * @param length 读取的长度
+     * @param length     读取的长度
      * @return 字节数组表示的文件内容
      */
     public static byte[] readFile(String filePath, long skipLength, int length) {
@@ -43,6 +44,7 @@ public class FileUtil {
 
     /**
      * 获取文件的大小
+     *
      * @param filePath
      * @return
      */
@@ -56,6 +58,7 @@ public class FileUtil {
 
     /**
      * 获取文件内容
+     *
      * @param fileAbsolutePath
      * @return 字符串表示的文件内容
      */
@@ -86,10 +89,11 @@ public class FileUtil {
 
     /**
      * 追加内容到文件
+     *
      * @param filePath
      * @param content
      */
-    public static void appendContentToFile(String filePath, String content){
+    public static void appendContentToFile(String filePath, String content) {
         String path = filePath.substring(0, filePath.lastIndexOf("/") + 1);
         String fileName = filePath.substring(filePath.lastIndexOf("/") + 1);
         appendContentToFile(path, fileName, content);
@@ -97,9 +101,10 @@ public class FileUtil {
 
     /**
      * 追加内容到文件
+     *
      * @param fullPath 文件路径
      * @param fileName 文件名
-     * @param content 要追加的内容
+     * @param content  要追加的内容
      */
     public static void appendContentToFile(String fullPath, String fileName, String content) {
         BufferedWriter writer = null;
@@ -129,11 +134,30 @@ public class FileUtil {
 
     /**
      * 删除文件
+     *
      * @param filePath
      */
-    public static void delete(String filePath){
+    public static void delete(String filePath) {
         try {
             Files.deleteIfExists(Paths.get(filePath));
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new CommonException(e);
+        }
+    }
+
+    /**
+     * 传入一个文件的全路径（包含文件名），创建文件名前面的文件夹
+     * @param fileFullPath
+     */
+    public static void createDirectoriesByFileFullPath(String fileFullPath) {
+        try {
+            if (fileFullPath.contains(".")) {
+                String directoryPath = fileFullPath.substring(0, fileFullPath.lastIndexOf("/"));
+                Files.createDirectories(Paths.get(directoryPath));
+            } else {
+                Files.createDirectories(Paths.get(fileFullPath));
+            }
         } catch (IOException e) {
             e.printStackTrace();
             throw new CommonException(e);
