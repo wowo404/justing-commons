@@ -8,12 +8,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.type.ArrayType;
+import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.MapType;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +47,7 @@ public class JacksonUtil {
         try {
             return objectMapper.writeValueAsString(obj);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_ERROR);
+            throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_ERROR, e);
         }
     }
 
@@ -53,15 +55,15 @@ public class JacksonUtil {
         try {
             return objectMapper.writeValueAsBytes(obj);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_BYTES_ERROR);
+            throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_BYTES_ERROR, e);
         }
     }
 
-    public static <T> T bytesToObject(byte[] bytes, Class<T> clazz){
+    public static <T> T bytesToObject(byte[] bytes, Class<T> clazz) {
         try {
             return objectMapper.readValue(bytes, clazz);
         } catch (IOException e) {
-            throw new CommonException(CommonCodeEnum.JSON_BYTES_TO_OBJECT_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_BYTES_TO_OBJECT_ERROR, e);
         }
     }
 
@@ -69,24 +71,33 @@ public class JacksonUtil {
         try {
             return objectMapper.readValue(json, clazz);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_TO_OBJECT_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_TO_OBJECT_ERROR, e);
         }
     }
 
-    public static <T> T stringToObject(String json, TypeReference<T> typeReference){
+    public static <T> T stringToObject(String json, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(json, typeReference);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_TO_OBJECT_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_TO_OBJECT_ERROR, e);
         }
     }
 
-    public static <T> List<T> stringToList(String json, Class<T> clazz) {
+    public static <T> T[] stringToArray(String json, Class<T> clazz) {
         ArrayType arrayType = objectMapper.getTypeFactory().constructArrayType(clazz);
         try {
             return objectMapper.readValue(json, arrayType);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_TO_LIST_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_TO_ARRAY_ERROR, e);
+        }
+    }
+
+    public static <T> List<T> stringToList(String json, Class<T> clazz) {
+        CollectionType collectionType = objectMapper.getTypeFactory().constructCollectionType(ArrayList.class, clazz);
+        try {
+            return objectMapper.readValue(json, collectionType);
+        } catch (JsonProcessingException e) {
+            throw new CommonException(CommonCodeEnum.JSON_TO_LIST_ERROR, e);
         }
     }
 
@@ -95,7 +106,7 @@ public class JacksonUtil {
         try {
             return objectMapper.readValue(json, mapType);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_TO_MAP_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_TO_MAP_ERROR, e);
         }
     }
 
@@ -103,7 +114,7 @@ public class JacksonUtil {
         try {
             return objectMapper.readTree(json);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_TO_JSON_NODE_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_TO_JSON_NODE_ERROR, e);
         }
     }
 
@@ -111,7 +122,7 @@ public class JacksonUtil {
         try {
             return objectMapper.treeToValue(jsonNode, clazz);
         } catch (JsonProcessingException e) {
-            throw new CommonException(CommonCodeEnum.JSON_NODE_TO_OBJECT_ERROR);
+            throw new CommonException(CommonCodeEnum.JSON_NODE_TO_OBJECT_ERROR, e);
         }
     }
 }
