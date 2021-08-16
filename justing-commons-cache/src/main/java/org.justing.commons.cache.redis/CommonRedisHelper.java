@@ -8,17 +8,14 @@ import org.springframework.scripting.support.ResourceScriptSource;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @Component
 public class CommonRedisHelper {
 
     @Resource
-    private RedisTemplate redisTemplate;
+    private RedisTemplate<String, Object> redisTemplate;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
@@ -32,7 +29,7 @@ public class CommonRedisHelper {
     /**
      * @param expireTime 秒为单位
      */
-    public void setHash(String key, Map<String, String> value, Long expireTime) {
+    public void setHash(String key, Map<String, Object> value, Long expireTime) {
         redisTemplate.opsForHash().putAll(key, value);
         if (expireTime != 0) {
             redisTemplate.expire(key, expireTime, TimeUnit.SECONDS);
@@ -43,7 +40,7 @@ public class CommonRedisHelper {
         redisTemplate.opsForHash().increment(key, field, num);
     }
 
-    public Map<String, String> getHash(String key) {
+    public Map<Object, Object> getHash(String key) {
         return redisTemplate.opsForHash().entries(key);
     }
 
@@ -106,7 +103,7 @@ public class CommonRedisHelper {
         stringRedisTemplate.boundSetOps(code).add(String.valueOf(messageNo));
     }
 
-    public boolean checkHasRead(String accountNo, String messageNo) {
+    public Boolean checkHasRead(String accountNo, String messageNo) {
         String code = CommonRedisCode.MESSAGE_IS_READ + accountNo;
         return stringRedisTemplate.boundSetOps(code).isMember(String.valueOf(messageNo));
     }
@@ -115,10 +112,10 @@ public class CommonRedisHelper {
         DefaultRedisScript<String> redisScript = new DefaultRedisScript<>();
         redisScript.setResultType(String.class);
         redisScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("snowflake.lua")));
-        List<String> keys = Arrays.asList(CommonRedisCode.SNOW_FLAKE_DATA_CENTER_ID);
+        List<String> keys = Collections.singletonList(CommonRedisCode.SNOW_FLAKE_DATA_CENTER_ID);
 
         String result = stringRedisTemplate.execute(redisScript, keys, hashKey);
-        return Long.valueOf(result);
+        return Long.parseLong(result);
     }
 
     /**
