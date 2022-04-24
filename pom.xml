@@ -107,12 +107,12 @@
 
     <distributionManagement>
         <snapshotRepository>
-            <id>qushi-snapshot</id>
-            <url>${qushi-snapshot}</url>
+            <id>deploy-snapshot</id>
+            <url>${deploy.snapshot.url}</url>
         </snapshotRepository>
         <repository>
-            <id>qushi-release</id>
-            <url>${qushi-release}</url>
+            <id>deploy-release</id>
+            <url>${deploy.release.url}</url>
         </repository>
     </distributionManagement>
 
