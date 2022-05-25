@@ -18,7 +18,21 @@ public @interface Selection {
 
     Class<? extends Payload>[] payload() default {};
 
+    /**
+     * 选项
+     * @return
+     */
     String[] options();
 
+    /**
+     * 分隔符
+     * @return
+     */
     String separator() default "";
+
+    /**
+     * 强制选项，此数组中的元素必须被包含在options中
+     * @return
+     */
+    String[] mandatory() default {};
 }
