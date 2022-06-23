@@ -1,0 +1,201 @@
+package org.justing.commons.customvalidation;
+
+import lombok.extern.slf4j.Slf4j;
+import org.justing.commons.exception.CommonException;
+
+import java.lang.reflect.Array;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.util.Objects;
+
+/**
+ * 将校验相关逻辑提取出来，方便在其他地方调用
+ *
+ * @Author lzs
+ * @Date 2022/4/9 15:59
+ **/
+@Slf4j
+public class ValidatedHelper {
+
+    public static void validate(Object arg) {
+        if (!arg.getClass().isAnnotationPresent(ValidatedCustom.class)) {
+            return;
+        }
+        checkNotBlank(arg);
+        checkNotNull(arg);
+        checkLength(arg);
+        checkPattern(arg);
+        checkMinMax(arg);
+        checkNotEmpty(arg);
+    }
+
+    private static void checkNotEmpty(Object arg) {
+        NotEmptyCustom notEmptyCustom = arg.getClass().getDeclaredAnnotation(NotEmptyCustom.class);
+        if (null == notEmptyCustom) {
+            return;
+        }
+        String[] fields = notEmptyCustom.fields();
+        for (String field : fields) {
+            Object value = getValue(field, arg);
+            if (value instanceof Array) {
+                throw new CommonException("字段名" + field + "不能为空");
+            }
+        }
+    }
+
+    private static void checkMinMax(Object arg) {
+        MinMaxCustom minMaxCustom = arg.getClass().getDeclaredAnnotation(MinMaxCustom.class);
+        if (null == minMaxCustom) {
+            return;
+        }
+        MinMaxCustom.MinMaxInnerCustom[] list = minMaxCustom.list();
+        for (MinMaxCustom.MinMaxInnerCustom custom : list) {
+            Object value = getValue(custom.field(), arg);
+            if (null == value) {
+                return;
+            }
+            BigDecimal decimalValue = parseValue(value);
+            BigInteger intValue = parseIntValue(value);
+            if (null == decimalValue && null == intValue) {
+                throw new CommonException("MinMaxCustom注解只支持short，int，long，float，double，BigInteger，BigDecimal");
+            }
+            if (null != decimalValue) {
+                if (decimalValue.compareTo(BigDecimal.valueOf(custom.min())) < 0
+                        || decimalValue.compareTo(BigDecimal.valueOf(custom.max())) > 0) {
+                    if ("".equals(custom.message())) {
+                        throw new CommonException("字段名" + custom.field() + "大小范围为" + custom.min() + "-" + custom.max());
+                    } else {
+                        throw new CommonException(custom.message());
+                    }
+                }
+            }
+            if (null != intValue) {
+                if (intValue.compareTo(BigInteger.valueOf(custom.min())) < 0
+                        || intValue.compareTo(BigInteger.valueOf(custom.max())) > 0) {
+                    if ("".equals(custom.message())) {
+                        throw new CommonException("字段名" + custom.field() + "大小范围为" + custom.min() + "-" + custom.max());
+                    } else {
+                        throw new CommonException(custom.message());
+                    }
+                }
+            }
+        }
+    }
+
+    private static BigInteger parseIntValue(Object value) {
+        if (value instanceof Short) {
+            return BigInteger.valueOf((Short) value);
+        } else if (value instanceof Integer) {
+            return BigInteger.valueOf((Integer) value);
+        } else if (value instanceof Long) {
+            return BigInteger.valueOf((Long) value);
+        } else if (value instanceof BigInteger) {
+            return (BigInteger) value;
+        } else {
+            return null;
+        }
+    }
+
+    private static BigDecimal parseValue(Object value) {
+        if (value instanceof Float) {
+            return BigDecimal.valueOf((Float) value);
+        } else if (value instanceof Double) {
+            return BigDecimal.valueOf((Double) value);
+        } else if (value instanceof BigDecimal) {
+            return (BigDecimal) value;
+        } else {
+            return null;
+        }
+    }
+
+    private static void checkPattern(Object arg) {
+        PatternCustom patternCustom = arg.getClass().getDeclaredAnnotation(PatternCustom.class);
+        if (null == patternCustom) {
+            return;
+        }
+        PatternCustom.PatternInnerCustom[] list = patternCustom.list();
+        for (PatternCustom.PatternInnerCustom custom : list) {
+            Object value = getValue(custom.field(), arg);
+            if (null != value && !"".equals(value)) {
+                if (!String.valueOf(value).matches(custom.regExp())) {
+                    if ("".equals(custom.message())) {
+                        throw new CommonException("字段名" + custom.field() + "不符合规则");
+                    } else {
+                        throw new CommonException(custom.message());
+                    }
+                }
+            }
+        }
+    }
+
+    private static void checkLength(Object arg) {
+        LengthCustom lengthCustom = arg.getClass().getDeclaredAnnotation(LengthCustom.class);
+        if (null == lengthCustom) {
+            return;
+        }
+        LengthCustom.LengthInnerCustom[] list = lengthCustom.list();
+        for (LengthCustom.LengthInnerCustom custom : list) {
+            Object value = getValue(custom.field(), arg);
+            if (null != value && !"".equals(value)) {
+                if (String.valueOf(value).length() < custom.min() || String.valueOf(value).length() > custom.max()) {
+                    if ("".equals(custom.message())) {
+                        throw new CommonException("字段名" + custom.field() + "长度为" + custom.min() + "-" + custom.max());
+                    } else {
+                        throw new CommonException(custom.message());
+                    }
+                }
+            }
+        }
+    }
+
+    private static void checkNotNull(Object arg) {
+        NotNullCustom notNullCustom = arg.getClass().getDeclaredAnnotation(NotNullCustom.class);
+        if (null == notNullCustom) {
+            return;
+        }
+        String[] fields = notNullCustom.fields();
+        for (String field : fields) {
+            Object value = getValue(field, arg);
+            if (null == value) {
+                throw new CommonException("字段名" + field + "不能为空");
+            }
+        }
+    }
+
+    private static void checkNotBlank(Object arg) {
+        NotBlankCustom notBlankCustom = arg.getClass().getDeclaredAnnotation(NotBlankCustom.class);
+        if (null == notBlankCustom) {
+            return;
+        }
+        String[] fields = notBlankCustom.fields();
+        for (String field : fields) {
+            Object value = getValue(field, arg);
+            if (null == value || "".equals(value)) {
+                throw new CommonException("字段名" + field + "不能为空");
+            }
+        }
+    }
+
+    private static Object getValue(String field, Object arg) {
+        Method getMethod = getGetMethod(field, arg.getClass());
+        try {
+            return getMethod.invoke(arg);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            log.error("获取字段值失败，字段名为" + field, e);
+            throw new CommonException("获取字段值失败，字段名为" + field);
+        }
+    }
+
+    private static Method getGetMethod(String field, Class<?> clazz) {
+        String getMethodName = "get" + field.substring(0, 1).toUpperCase() + field.substring(1);
+        try {
+            return clazz.getMethod(getMethodName);
+        } catch (NoSuchMethodException e) {
+            log.error("没有获取到get方法，字段名为" + field, e);
+            throw new CommonException("没有获取到get方法，字段名为" + field);
+        }
+    }
+
+}

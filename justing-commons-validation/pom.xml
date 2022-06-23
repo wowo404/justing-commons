@@ -22,6 +22,11 @@
             <version>${hibernate.validator.version}</version>
             <optional>true</optional>
         </dependency>
+        <dependency>
+            <groupId>org.justing.commons</groupId>
+            <artifactId>justing-commons-base</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 
 </project>

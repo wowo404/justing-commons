@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
  */
 public class PersonNameValidator implements ConstraintValidator<PersonName, String> {
 
+	private String reg = "^[\u4e00-\u9fa5]{2,40}$|^([\u4e00-\u9fa5]{1,20}(?:·[\u4e00-\u9fa5]{1,20})*){2,40}$|^[a-zA-z]{2,40}$|^([a-zA-z]{1,20}(?:·[a-zA-z]{1,20})*){2,40}$";
+
 	@Override
 	public void initialize(PersonName constraintAnnotation) {
 		
@@ -17,7 +19,6 @@ public class PersonNameValidator implements ConstraintValidator<PersonName, Stri
 
 	@Override
 	public boolean isValid(String value, ConstraintValidatorContext context) {
-		String reg = "^[\u4e00-\u9fa5]{2,40}$|^([\u4e00-\u9fa5]{1,20}(?:·[\u4e00-\u9fa5]{1,20})*){2,40}$|^[a-zA-z]{2,40}$|^([a-zA-z]{1,20}(?:·[a-zA-z]{1,20})*){2,40}$";
 		Pattern pattern = Pattern.compile(reg);
 		return pattern.matcher(value).matches();
 	}
