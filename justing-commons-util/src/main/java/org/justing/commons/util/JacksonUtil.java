@@ -14,6 +14,8 @@ import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +45,13 @@ public class JacksonUtil {
         objectMapper.enable(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT);
     }
 
+    private JacksonUtil() {
+    }
+
+    public static ObjectMapper getObjectMapper() {
+        return objectMapper;
+    }
+
     public static <T> String objectToString(T obj) {
         try {
             return objectMapper.writeValueAsString(obj);
@@ -64,6 +73,22 @@ public class JacksonUtil {
             return objectMapper.readValue(bytes, clazz);
         } catch (IOException e) {
             throw new CommonException(CommonCodeEnum.JSON_BYTES_TO_OBJECT_ERROR, e);
+        }
+    }
+
+    public static <T> T inputStreamToObject(InputStream is, Class<T> clazz) {
+        try {
+            return objectMapper.readValue(is, clazz);
+        } catch (IOException e) {
+            throw new CommonException(CommonCodeEnum.JSON_INPUT_STREAM_TO_OBJECT_ERROR);
+        }
+    }
+
+    public static <T> void objectToOutputStream(T obj, OutputStream os) {
+        try {
+            objectMapper.writeValue(os, obj);
+        } catch (IOException e) {
+            throw new CommonException(CommonCodeEnum.OBJECT_TO_JSON_OUTPUT_STREAM_ERROR);
         }
     }
 

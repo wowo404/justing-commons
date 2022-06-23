@@ -85,6 +85,8 @@ public enum CommonCodeEnum implements CodeEnum {
     JSON_TO_JSON_NODE_ERROR("000805", "json转JsonNode错误"),
     JSON_NODE_TO_OBJECT_ERROR("000806", "jsonNode转对象错误"),
     JSON_TO_ARRAY_ERROR("000807", "json转Array错误"),
+    JSON_INPUT_STREAM_TO_OBJECT_ERROR("000808","json字节流转对象错误"),
+    OBJECT_TO_JSON_OUTPUT_STREAM_ERROR("000809","对象转json字节流错误"),
     ;
 
     public String code;
