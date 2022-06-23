@@ -3,26 +3,35 @@ package org.justing.commons.util;
 import org.junit.Test;
 import org.justing.commons.util.model.CopySource;
 import org.justing.commons.util.model.CopyTarget;
+import org.justing.commons.util.model.Destination;
+import org.justing.commons.util.model.Source;
 import org.springframework.beans.BeanUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CollectionConverterUtilTest {
 
     @Test
     public void copyProperties() {
-        CopySource copySource1 = new CopySource();
-        copySource1.setName("1");
+        Source source1 = new Source();
+        source1.setName("a");
+        source1.setMyAge(11);
 
-        CopySource copySource2 = new CopySource();
-        copySource2.setName("2");
+        Source source2 = new Source();
+        source2.setName("b");
+        source2.setMyAge(22);
 
-        List<CopySource> list = new ArrayList<>();
-        list.add(copySource1);
-        list.add(copySource2);
-        List<CopyTarget> copyTargets = CollectionConverterUtil.copyProperties(list, CopyTarget::new);
-        System.out.println(copyTargets);
+        List<Source> list = new ArrayList<>();
+        list.add(source1);
+        list.add(source2);
+
+        Map<String, String> specField = new HashMap<>();
+        specField.put("myAge", "age");
+        List<Destination> destinations = CollectionConverterUtil.copyProperties(list, Destination::new, specField);
+        System.out.println(destinations);
     }
 
     @Test
