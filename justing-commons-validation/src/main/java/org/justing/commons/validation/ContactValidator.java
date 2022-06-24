@@ -18,7 +18,7 @@ public class ContactValidator implements ConstraintValidator<Contact, String> {
 	@Override
 	public void initialize(Contact constraintAnnotation) {
 		mobilePrefix = constraintAnnotation.mobilePrefix();
-		if (null == mobilePrefix || "".equals(mobilePrefix)) {
+		if ("".equals(mobilePrefix)) {
 			mobilePrefix = DEFAULT_MOBILE_PREFIX;
 		}
 		contactType = constraintAnnotation.contactType();
@@ -27,6 +27,9 @@ public class ContactValidator implements ConstraintValidator<Contact, String> {
 
 	@Override
 	public boolean isValid(String value, ConstraintValidatorContext context) {
+		if (null == value || "".equals(value)) {
+			return true;
+		}
 		String reg = "";
 		if(contactType.compareTo(Contact.ContactType.ALL) == 0){
 			reg = "^(\\d{3,5})-(\\d{7,8})$|^(" + mobilePrefix + ")[0-9]{9}$|^(400)-(\\d{3})-(\\d{4})$";

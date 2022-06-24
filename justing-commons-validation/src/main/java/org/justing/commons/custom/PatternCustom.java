@@ -1,27 +1,25 @@
-package org.justing.commons.customvalidation;
+package org.justing.commons.custom;
 
 import java.lang.annotation.*;
 
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 /**
- * 长度，只支持string类型
+ * 正则，只支持string类型字段
  */
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-public @interface LengthCustom {
+public @interface PatternCustom {
 
-    LengthInnerCustom[] list() default {};
+    PatternInnerCustom[] list() default {};
 
     @Retention(RUNTIME)
     @Documented
-    @interface LengthInnerCustom {
+    @interface PatternInnerCustom {
         String field();
 
-        int min() default 0;
-
-        int max() default Integer.MAX_VALUE;
+        String regExp();
 
         String message() default "";
     }

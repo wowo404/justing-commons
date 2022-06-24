@@ -19,10 +19,16 @@ public @interface Selection {
     Class<? extends Payload>[] payload() default {};
 
     /**
-     * 选项
+     * 字符串类型的选项，跟枚举类型可以一起合并使用
      * @return
      */
-    String[] options();
+    String[] options() default {};
+
+    /**
+     * 枚举类型的选项，跟字符串类型可以一起合并使用
+     * @return
+     */
+    Class<?>[] enumOptions() default {};
 
     /**
      * 分隔符

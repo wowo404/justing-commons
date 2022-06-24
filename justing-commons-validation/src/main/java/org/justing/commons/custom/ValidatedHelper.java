@@ -1,4 +1,4 @@
-package org.justing.commons.customvalidation;
+package org.justing.commons.custom;
 
 import lombok.extern.slf4j.Slf4j;
 import org.justing.commons.exception.CommonException;
@@ -8,7 +8,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.Objects;
+import java.util.Collection;
+
+import static org.justing.commons.enums.CommonCodeEnum.*;
 
 /**
  * 将校验相关逻辑提取出来，方便在其他地方调用
@@ -39,9 +41,29 @@ public class ValidatedHelper {
         String[] fields = notEmptyCustom.fields();
         for (String field : fields) {
             Object value = getValue(field, arg);
-            if (value instanceof Array) {
-                throw new CommonException("字段名" + field + "不能为空");
+            if (null == value) {
+                throwNotEmptyError(field, notEmptyCustom);
             }
+            if (value instanceof Array) {
+                Object[] arrays = (Object[]) value;
+                if (arrays.length == 0) {
+                    throwNotEmptyError(field, notEmptyCustom);
+                }
+            }
+            if (value instanceof Collection) {
+                Collection<Object> collection = (Collection<Object>) value;
+                if (collection.isEmpty()) {
+                    throwNotEmptyError(field, notEmptyCustom);
+                }
+            }
+        }
+    }
+
+    private static void throwNotEmptyError(String field, NotEmptyCustom notEmptyCustom) {
+        if ("".equals(notEmptyCustom.message())) {
+            throw new CommonException(FIELD_CAN_NOT_EMPTY, field);
+        } else {
+            throw new CommonException(PARAM_ERROR_WITH_ARGS, notEmptyCustom.message());
         }
     }
 
@@ -59,15 +81,15 @@ public class ValidatedHelper {
             BigDecimal decimalValue = parseValue(value);
             BigInteger intValue = parseIntValue(value);
             if (null == decimalValue && null == intValue) {
-                throw new CommonException("MinMaxCustom注解只支持short，int，long，float，double，BigInteger，BigDecimal");
+                throw new CommonException(MIN_MAX_CUSTOM_ANNOTATION_ERROR);
             }
             if (null != decimalValue) {
                 if (decimalValue.compareTo(BigDecimal.valueOf(custom.min())) < 0
                         || decimalValue.compareTo(BigDecimal.valueOf(custom.max())) > 0) {
                     if ("".equals(custom.message())) {
-                        throw new CommonException("字段名" + custom.field() + "大小范围为" + custom.min() + "-" + custom.max());
+                        throw new CommonException(FIELD_VALUE_RANGE_ERROR, custom.field(), custom.min(), custom.max());
                     } else {
-                        throw new CommonException(custom.message());
+                        throw new CommonException(PARAM_ERROR_WITH_ARGS, custom.message());
                     }
                 }
             }
@@ -75,9 +97,9 @@ public class ValidatedHelper {
                 if (intValue.compareTo(BigInteger.valueOf(custom.min())) < 0
                         || intValue.compareTo(BigInteger.valueOf(custom.max())) > 0) {
                     if ("".equals(custom.message())) {
-                        throw new CommonException("字段名" + custom.field() + "大小范围为" + custom.min() + "-" + custom.max());
+                        throw new CommonException(FIELD_VALUE_RANGE_ERROR, custom.field(), custom.min(), custom.max());
                     } else {
-                        throw new CommonException(custom.message());
+                        throw new CommonException(PARAM_ERROR_WITH_ARGS, custom.message());
                     }
                 }
             }
@@ -121,9 +143,9 @@ public class ValidatedHelper {
             if (null != value && !"".equals(value)) {
                 if (!String.valueOf(value).matches(custom.regExp())) {
                     if ("".equals(custom.message())) {
-                        throw new CommonException("字段名" + custom.field() + "不符合规则");
+                        throw new CommonException(FIELD_VALUE_MISMATCH_RULE, custom.field());
                     } else {
-                        throw new CommonException(custom.message());
+                        throw new CommonException(PARAM_ERROR_WITH_ARGS, custom.message());
                     }
                 }
             }
@@ -141,9 +163,9 @@ public class ValidatedHelper {
             if (null != value && !"".equals(value)) {
                 if (String.valueOf(value).length() < custom.min() || String.valueOf(value).length() > custom.max()) {
                     if ("".equals(custom.message())) {
-                        throw new CommonException("字段名" + custom.field() + "长度为" + custom.min() + "-" + custom.max());
+                        throw new CommonException(FIELD_VALUE_RANGE_ERROR, custom.field(), custom.min(), custom.max());
                     } else {
-                        throw new CommonException(custom.message());
+                        throw new CommonException(PARAM_ERROR_WITH_ARGS, custom.message());
                     }
                 }
             }
@@ -159,7 +181,11 @@ public class ValidatedHelper {
         for (String field : fields) {
             Object value = getValue(field, arg);
             if (null == value) {
-                throw new CommonException("字段名" + field + "不能为空");
+                if ("".equals(notNullCustom.message())) {
+                    throw new CommonException(FIELD_CAN_NOT_EMPTY, field);
+                } else {
+                    throw new CommonException(PARAM_ERROR_WITH_ARGS, notNullCustom.message());
+                }
             }
         }
     }
@@ -173,7 +199,11 @@ public class ValidatedHelper {
         for (String field : fields) {
             Object value = getValue(field, arg);
             if (null == value || "".equals(value)) {
-                throw new CommonException("字段名" + field + "不能为空");
+                if ("".equals(notBlankCustom.message())) {
+                    throw new CommonException(FIELD_CAN_NOT_EMPTY, field);
+                } else {
+                    throw new CommonException(PARAM_ERROR_WITH_ARGS, notBlankCustom.message());
+                }
             }
         }
     }
@@ -183,8 +213,8 @@ public class ValidatedHelper {
         try {
             return getMethod.invoke(arg);
         } catch (IllegalAccessException | InvocationTargetException e) {
-            log.error("获取字段值失败，字段名为" + field, e);
-            throw new CommonException("获取字段值失败，字段名为" + field);
+            e.printStackTrace();
+            throw new CommonException(FAILURE_GET_FILED_VALUE, field);
         }
     }
 
@@ -193,8 +223,8 @@ public class ValidatedHelper {
         try {
             return clazz.getMethod(getMethodName);
         } catch (NoSuchMethodException e) {
-            log.error("没有获取到get方法，字段名为" + field, e);
-            throw new CommonException("没有获取到get方法，字段名为" + field);
+            e.printStackTrace();
+            throw new CommonException(FAILURE_PARSE_GET_METHOD, field);
         }
     }
 

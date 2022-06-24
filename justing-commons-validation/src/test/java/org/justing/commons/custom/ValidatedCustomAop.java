@@ -1,6 +1,5 @@
-package org.justing.commons.customvalidation;
+package org.justing.commons.custom;
 
-import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -11,12 +10,11 @@ import org.springframework.stereotype.Component;
  * @Author lzs
  * @Date 2022/4/6 10:01
  **/
-@Slf4j
 @Aspect
 @Component
 public class ValidatedCustomAop {
 
-    @Pointcut("execution(* com.base.project.*.controller..*.*(..)) && @args(ValidatedCustom)")
+    @Pointcut("execution(* org.justing.*.controller..*.*(..)) && @args(ValidatedCustom)")
     public void pointcut() {
     }
 

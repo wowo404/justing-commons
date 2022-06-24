@@ -25,15 +25,18 @@ public class DateRangeValidator implements ConstraintValidator<DateRange, Date> 
                 max = sdf.parse(constraintAnnotation.max());
             }
         } catch (ParseException e) {
-            throw new ConstraintDeclarationException();
+            throw new ConstraintDeclarationException(e);
         }
         if (null == min && null == max) {
-            throw new ConstraintDeclarationException();
+            throw new ConstraintDeclarationException("");
         }
     }
 
     @Override
     public boolean isValid(Date value, ConstraintValidatorContext context) {
+        if (null == value) {
+            return true;
+        }
         if (null != min) {
             if (value.compareTo(min) >= 0){
                 return true;

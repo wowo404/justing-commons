@@ -1,4 +1,4 @@
-package org.justing.commons.customvalidation;
+package org.justing.commons.custom;
 
 import java.lang.annotation.*;
 

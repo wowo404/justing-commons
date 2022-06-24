@@ -7,6 +7,7 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * @Author lzs
@@ -22,7 +23,19 @@ public class SelectionValidator implements ConstraintValidator<Selection, String
     public void initialize(Selection constraintAnnotation) {
         separator = constraintAnnotation.separator();
         options = Arrays.asList(constraintAnnotation.options());
+        //将enumOptions合并到options中
+        Class<?>[] enumOptions = constraintAnnotation.enumOptions();
+        Stream.of(enumOptions).forEach(clazz -> {
+            if (!clazz.isEnum() || !SelectionEnum.class.isAssignableFrom(clazz)){
+                throw new ConstraintDefinitionException("enumOptions配置必须是枚举类，且实现了SelectionEnum接口");
+            }
+            Stream.of(clazz.getEnumConstants()).forEach(enumConstant -> {
+                SelectionEnum selectionEnum = (SelectionEnum) enumConstant;
+                options.add(selectionEnum.code());
+            });
+        });
         mandatory = Arrays.asList(constraintAnnotation.mandatory());
+
         if (!options.containsAll(mandatory)) {
             throw new ConstraintDefinitionException("mandatory配置必须是options中的值");
         }
@@ -30,6 +43,9 @@ public class SelectionValidator implements ConstraintValidator<Selection, String
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (null == value || "".equals(value)) {
+            return true;
+        }
         String[] values;
         if (!StringHelper.isNullOrEmptyString(separator)) {
             values = value.split(separator);

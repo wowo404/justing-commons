@@ -19,6 +19,9 @@ public class PersonNameValidator implements ConstraintValidator<PersonName, Stri
 
 	@Override
 	public boolean isValid(String value, ConstraintValidatorContext context) {
+		if (null == value || "".equals(value)) {
+			return true;
+		}
 		Pattern pattern = Pattern.compile(reg);
 		return pattern.matcher(value).matches();
 	}

@@ -1,4 +1,4 @@
-package org.justing.commons.customvalidation;
+package org.justing.commons.custom;
 
 import java.lang.annotation.*;
 
@@ -11,4 +11,5 @@ import java.lang.annotation.*;
 @Documented
 public @interface NotBlankCustom {
     String[] fields();
+    String message() default "";
 }
