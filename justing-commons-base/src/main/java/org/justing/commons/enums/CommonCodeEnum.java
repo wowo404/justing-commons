@@ -35,7 +35,7 @@ public enum CommonCodeEnum implements CodeEnum {
     DATA_STATUS_ERROR("000302", "数据状态错误"),
     FIELD_CAN_NOT_EMPTY("000303", "字段名%s不能为空"),
     MIN_MAX_CUSTOM_ANNOTATION_ERROR("000304", "MinMaxCustom注解只支持short，int，long，float，double，BigInteger，BigDecimal"),
-    FIELD_VALUE_RANGE_ERROR("000305", "字段名%s大小范围为%s-%s"),
+    FIELD_VALUE_RANGE_ERROR("000305", "字段名%s大小范围为%d-%d"),
     FIELD_VALUE_MISMATCH_RULE("000306", "字段名%s不符合规则"),
     FAILURE_GET_FILED_VALUE("000307", "获取字段值失败，字段名为%s"),
     FAILURE_PARSE_GET_METHOD("000308", "没有获取到get方法，字段名为%s"),

@@ -26,6 +26,11 @@ public class CommonException extends RuntimeException {
         this.code = codeEnum.getCode();
     }
 
+    public CommonException(Throwable cause, CodeEnum codeEnum, Object... args) {
+        super(String.format(codeEnum.getMsg(), args), cause);
+        this.code = codeEnum.getCode();
+    }
+
     public CommonException(Throwable cause) {
         super(CommonCodeEnum.SYSTEM_ERROR.msg, cause);
         this.code = CommonCodeEnum.SYSTEM_ERROR.code;

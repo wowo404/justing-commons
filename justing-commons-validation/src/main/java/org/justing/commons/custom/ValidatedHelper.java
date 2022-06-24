@@ -1,6 +1,5 @@
 package org.justing.commons.custom;
 
-import lombok.extern.slf4j.Slf4j;
 import org.justing.commons.exception.CommonException;
 
 import java.lang.reflect.Array;
@@ -18,7 +17,6 @@ import static org.justing.commons.enums.CommonCodeEnum.*;
  * @Author lzs
  * @Date 2022/4/9 15:59
  **/
-@Slf4j
 public class ValidatedHelper {
 
     public static void validate(Object arg) {
@@ -214,7 +212,7 @@ public class ValidatedHelper {
             return getMethod.invoke(arg);
         } catch (IllegalAccessException | InvocationTargetException e) {
             e.printStackTrace();
-            throw new CommonException(FAILURE_GET_FILED_VALUE, field);
+            throw new CommonException(e, FAILURE_GET_FILED_VALUE, field);
         }
     }
 
@@ -224,7 +222,7 @@ public class ValidatedHelper {
             return clazz.getMethod(getMethodName);
         } catch (NoSuchMethodException e) {
             e.printStackTrace();
-            throw new CommonException(FAILURE_PARSE_GET_METHOD, field);
+            throw new CommonException(e, FAILURE_PARSE_GET_METHOD, field);
         }
     }
 
