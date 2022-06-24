@@ -40,24 +40,24 @@ public class ValidatedHelper {
         for (String field : fields) {
             Object value = getValue(field, arg);
             if (null == value) {
-                throwNotEmptyError(field, notEmptyCustom);
+                throwEmptyError(field, notEmptyCustom);
             }
             if (value instanceof Array) {
                 Object[] arrays = (Object[]) value;
                 if (arrays.length == 0) {
-                    throwNotEmptyError(field, notEmptyCustom);
+                    throwEmptyError(field, notEmptyCustom);
                 }
             }
             if (value instanceof Collection) {
                 Collection<Object> collection = (Collection<Object>) value;
                 if (collection.isEmpty()) {
-                    throwNotEmptyError(field, notEmptyCustom);
+                    throwEmptyError(field, notEmptyCustom);
                 }
             }
         }
     }
 
-    private static void throwNotEmptyError(String field, NotEmptyCustom notEmptyCustom) {
+    private static void throwEmptyError(String field, NotEmptyCustom notEmptyCustom) {
         if ("".equals(notEmptyCustom.message())) {
             throw new CommonException(FIELD_CAN_NOT_EMPTY, field);
         } else {
