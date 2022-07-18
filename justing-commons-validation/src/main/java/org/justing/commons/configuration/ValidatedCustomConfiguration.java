@@ -20,7 +20,7 @@ public class ValidatedCustomConfiguration {
     @ConditionalOnProperty(prefix = "validation.custom", name = "expression")
     public AspectJExpressionPointcutAdvisor aspectJExpressionPointcutAdvisor() {
         AspectJExpressionPointcutAdvisor advisor = new AspectJExpressionPointcutAdvisor();
-        advisor.setExpression(properties.getExpression() + " && @args(ValidatedCustom)");
+        advisor.setExpression(properties.getExpression() + " && @args(org.justing.commons.custom.ValidatedCustom)");
         advisor.setAdvice(new ValidatedCustomInterceptor());
         return advisor;
     }
