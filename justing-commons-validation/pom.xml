@@ -36,11 +36,18 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
-        <!--此依赖是为了测试-->
+        <!--定义为optional方式是让调用方可以选择是否启用ValidatedCustomConfiguration-->
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context</artifactId>
-            <version>${spring-context.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <version>2.3.12.RELEASE</version>
+            <optional>true</optional>
+        </dependency>
+        <!--配置文件处理器-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <version>2.3.12.RELEASE</version>
             <optional>true</optional>
         </dependency>
     </dependencies>

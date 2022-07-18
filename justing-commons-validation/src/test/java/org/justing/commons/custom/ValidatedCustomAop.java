@@ -7,6 +7,8 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 
 /**
+ * 此类演示了另一种配置方式
+ *
  * @Author lzs
  * @Date 2022/4/6 10:01
  **/

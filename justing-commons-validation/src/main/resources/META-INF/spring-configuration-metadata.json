@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "name": "expression",
+      "type": "org.justing.commons.configuration.ValidatedCustomProperties",
+      "sourceType": "org.justing.commons.configuration.ValidatedCustomProperties"
+    }
+  ],
+  "hints": [],
+  "properties": [
+    {
+      "name": "validation.custom.expression",
+      "type": "java.lang.String",
+      "description": "config pointcut expression used in AspectJExpressionPointcutAdvisor",
+      "sourceType": "org.justing.commons.configuration.ValidatedCustomProperties"
+    }
+  ]
+}
