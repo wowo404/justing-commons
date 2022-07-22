@@ -29,6 +29,7 @@
             <version>${hibernate.validator.version}</version>
             <optional>true</optional>
         </dependency>
+        <!--定义为optional方式是让调用方可以选择是否启用ValidatedCustomConfiguration-->
         <dependency>
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
@@ -36,7 +37,6 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
-        <!--定义为optional方式是让调用方可以选择是否启用ValidatedCustomConfiguration-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
