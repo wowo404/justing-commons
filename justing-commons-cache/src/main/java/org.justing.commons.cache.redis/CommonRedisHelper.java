@@ -1,5 +1,6 @@
 package org.justing.commons.cache.redis;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -7,22 +8,23 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+@RequiredArgsConstructor
 @Component
 public class CommonRedisHelper {
 
-    @Resource
-    private RedisTemplate<String, Object> redisTemplate;
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
 
     /**
      * 判断缓存中是否有对应的value
      */
-    public boolean exists(final String key) {
+    public Boolean exists(final String key) {
         return stringRedisTemplate.hasKey(key);
     }
 

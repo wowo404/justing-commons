@@ -7,6 +7,7 @@ validation增加对double和float的大小校验，原生的不支持
 
 #项目结构
 justing-commons
+ - justing-commons-base commons项目的基础模块，异常类，异常枚举，通用响应对象等
  - justing-commons-cache 缓存相关
  - justing-commons-model 模型（PO,DTO,VO）
  - justing-commons-service 公共service

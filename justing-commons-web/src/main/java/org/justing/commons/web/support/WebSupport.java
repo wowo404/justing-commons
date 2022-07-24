@@ -6,6 +6,8 @@ import java.util.Map;
 
 /**
  * 跟HttpServletRequest HttpServletResponse相关的util
+ * 为什么放在这里，而不是放在util模块？
+ * 解释：在项目分层理念中，每一个模块只引入对应的包，上层模块包含下层模块，web相关的包只在web层引入
  *
  * @author liuzhangsheng
  * @create 2019/4/10
@@ -90,12 +92,18 @@ public class WebSupport {
             browser = "UnKnown, More-Info: " + userAgent;
         }
 
-        Map<String, String> map = Collections.EMPTY_MAP;
+        Map<String, String> map = Collections.emptyMap();
         map.put("os", os);
         map.put("browser", browser);
         return map;
     }
 
+    /**
+     * 如果web服务的上层是nginx等反向代理服务器，则此处获取到的地址不准确
+     *
+     * @param request
+     * @return
+     */
     public static String getLocalAddress(HttpServletRequest request) {
         StringBuilder url = new StringBuilder();
         String scheme = request.getScheme();

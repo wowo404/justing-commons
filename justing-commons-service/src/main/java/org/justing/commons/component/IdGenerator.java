@@ -24,10 +24,10 @@ public class IdGenerator {
     private static SnowFlake snowFlake;
 
     @PostConstruct
-    public void init(){
+    public void init() {
         //如何生成唯一的dataCenterId，和machineId
         //思路：先获取redis hash的size，然后以key：机器名+内网IP，value：size+1，放入redis hash
-        //问题：当项目部署在docker容器中时，ip和hostname每次重启都改变，很容易就超过dataCenterId的最大值255
+        //问题：当项目部署在docker容器中时，ip和hostname每次重启都改变，很容易就超过dataCenterId的最大值31
         String localIp = ComputerInfoUtil.getComputerInfo().getLocalIp();
         String hostname = ComputerInfoUtil.getComputerInfo().getHostname();
         String hashKey = hostname + "-" + localIp;
