@@ -67,16 +67,20 @@ public class Response<T> implements Serializable {
     public static <T> Response<T> error(CodeEnum codeEnum, Object... args) {
         String msg = codeEnum.getMsg();
         if (null != args) {
-            msg =  String.format(codeEnum.getMsg(), args);
+            msg = String.format(codeEnum.getMsg(), args);
         }
         return new Response<>(codeEnum.getCode(), msg);
     }
 
     public static <T> Response<T> error(String code, String msg, Object... args) {
         if (null != args) {
-            msg =  String.format(msg, args);
+            msg = String.format(msg, args);
         }
         return new Response<>(code, msg);
+    }
+
+    public boolean isOk() {
+        return CommonCodeEnum.SUCCESS.code.equals(this.code);
     }
 
 }
