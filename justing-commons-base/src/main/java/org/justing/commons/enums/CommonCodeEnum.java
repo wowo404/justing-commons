@@ -22,6 +22,8 @@ public enum CommonCodeEnum implements CodeEnum {
     ENUM_TYPE_ERROR("000105", "枚举类型错误"),
     NOT_VALID_ID("000106", "无效的ID"),
     GET_LOCAL_IP_ERROR("000107", "获取本地IP错误"),
+    INVALID_URL("000108", "无效的url"),
+
     //-------签名相关-----
     SIGN_ERROR("000200", "签名错误"),
     CAN_NOT_SIGN_ERROR("000201", "因未知原因导致签名失败"),

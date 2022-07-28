@@ -56,6 +56,10 @@ public class SnowFlake {
         this.machineId = machineId;
     }
 
+    public synchronized String nextIdStr(){
+        return String.valueOf(nextId());
+    }
+
     /**
      * 产生下一个ID
      *

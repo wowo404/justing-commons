@@ -9,38 +9,34 @@ import org.justing.commons.enums.CommonCodeEnum;
  **/
 public class CommonException extends RuntimeException {
 
-    private String code;
+    private CodeEnum codeEnum;
 
     public CommonException(CodeEnum codeEnum) {
         super(codeEnum.getMsg());
-        this.code = codeEnum.getCode();
+        this.codeEnum = codeEnum;
     }
 
     public CommonException(CodeEnum codeEnum, Object... args) {
         super(String.format(codeEnum.getMsg(), args));
-        this.code = codeEnum.getCode();
+        this.codeEnum = codeEnum;
     }
 
     public CommonException(CodeEnum codeEnum, Throwable cause) {
         super(codeEnum.getMsg(), cause);
-        this.code = codeEnum.getCode();
+        this.codeEnum = codeEnum;
     }
 
     public CommonException(Throwable cause, CodeEnum codeEnum, Object... args) {
         super(String.format(codeEnum.getMsg(), args), cause);
-        this.code = codeEnum.getCode();
+        this.codeEnum = codeEnum;
     }
 
     public CommonException(Throwable cause) {
         super(CommonCodeEnum.SYSTEM_ERROR.msg, cause);
-        this.code = CommonCodeEnum.SYSTEM_ERROR.code;
+        this.codeEnum = CommonCodeEnum.SYSTEM_ERROR;
     }
 
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
+    public CodeEnum getCodeEnum() {
+        return codeEnum;
     }
 }
