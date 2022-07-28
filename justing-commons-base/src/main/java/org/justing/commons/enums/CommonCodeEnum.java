@@ -13,7 +13,7 @@ import org.justing.commons.exception.CodeEnum;
 public enum CommonCodeEnum implements CodeEnum {
     SUCCESS("000000", "成功"),
     SYSTEM_ERROR("000001", "操作失败"),
-    SERVER_ERROR("000002", "服务繁忙，请稍后再试！"),
+    SERVER_ERROR("000002", "服务器错误，请稍后再试！"),
     SESSION_INVALID("000003", "会话失效,请重新登录!"),
     UNKNOWN_RESULT("000100", "操作结果未知"),
     OTHER_ERROR("000102", "其它错误"),
