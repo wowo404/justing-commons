@@ -1,5 +1,8 @@
 package org.justing.commons.web.support;
 
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
 import javax.servlet.http.HttpServletRequest;
 import java.util.Collections;
 import java.util.Map;
@@ -14,7 +17,13 @@ import java.util.Map;
  */
 public class WebSupport {
 
-    public static String getRemoteIp(HttpServletRequest request) {
+    public static HttpServletRequest getRequest() {
+        ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
+        return requestAttributes.getRequest();
+    }
+
+    public static String getRemoteIp() {
+        HttpServletRequest request = getRequest();
         String ip = request.getHeader("x-forwarded-for");
         if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip))
             ip = request.getHeader("Proxy-Client-IP");
@@ -39,7 +48,8 @@ public class WebSupport {
     /**
      * 获取操作系统,浏览器及浏览器版本信息
      */
-    public static Map<String, String> getOsAndBrowserInfo(HttpServletRequest request) {
+    public static Map<String, String> getOsAndBrowserInfo() {
+        HttpServletRequest request = getRequest();
         String userAgent = request.getHeader("User-Agent");
         String user = userAgent.toLowerCase();
 
@@ -101,10 +111,10 @@ public class WebSupport {
     /**
      * 如果web服务的上层是nginx等反向代理服务器，则此处获取到的地址不准确
      *
-     * @param request
      * @return
      */
-    public static String getLocalAddress(HttpServletRequest request) {
+    public static String getLocalAddress() {
+        HttpServletRequest request = getRequest();
         StringBuilder url = new StringBuilder();
         String scheme = request.getScheme();
         url.append(scheme);

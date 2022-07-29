@@ -29,52 +29,62 @@ public class FileController {
 
     /**
      * 文件上传，上传后不做任何处理
+     *
      * @param files
      * @return
      */
     @ResponseBody//在springboot1.x中只使用了RestController无法返回json
     @PostMapping(value = "upload", produces = "application/json")
-    public Response<List<FileResp>> upload(@RequestParam("uploadFile") List<MultipartFile> files){
+    public Response<List<FileResp>> upload(@RequestParam("uploadFile") List<MultipartFile> files) {
         return Response.ok(fileService.upload(files, 0));
     }
 
     /**
      * 图片上传，等比例缩放
+     *
      * @param files
      * @return
      */
     @ResponseBody
     @PostMapping(value = "uploadResize", produces = "application/json")
-    public Response<List<FileResp>> uploadResize(@RequestParam("uploadFile") List<MultipartFile> files){
+    public Response<List<FileResp>> uploadResize(@RequestParam("uploadFile") List<MultipartFile> files) {
         return Response.ok(fileService.upload(files, 1));
     }
 
     /**
      * 图片上传，裁剪
+     *
      * @param files
      * @return
      */
     @ResponseBody
     @PostMapping(value = "uploadCut", produces = "application/json")
-    public Response<List<FileResp>> uploadCut(@RequestParam("uploadFile") List<MultipartFile> files){
+    public Response<List<FileResp>> uploadCut(@RequestParam("uploadFile") List<MultipartFile> files) {
         return Response.ok(fileService.upload(files, 2));
     }
 
     /**
      * 多文件上传，图片不做任何处理
      * input的name是不同的
+     *
      * @param files
      * @return
      */
     @ResponseBody
     @PostMapping(value = "uploadDifferent", produces = "application/json")
-    public Response<List<FileResp>> upload(@RequestParam("file") List<MultipartFile> files, @RequestParam("image") List<MultipartFile> images){
+    public Response<List<FileResp>> uploadDifferent(@RequestParam("file") List<MultipartFile> files, @RequestParam("image") List<MultipartFile> images) {
         files.addAll(images);
         return Response.ok(fileService.upload(files, 0));
     }
 
-    @GetMapping("download")
-    public ResponseEntity<StreamingResponseBody> download(){
+    /**
+     * 如果文件存在在云存储服务器，则此请求是多余的
+     *
+     * @param fileName
+     * @return
+     */
+    @GetMapping("download/{fileName}")
+    public ResponseEntity<StreamingResponseBody> download(@PathVariable String fileName) {
         StreamingResponseBody body = outputStream -> {
             //把excel文件写入到outputStream中
         };
