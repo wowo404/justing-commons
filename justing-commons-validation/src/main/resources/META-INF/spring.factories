@@ -1,1 +1,2 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=org.justing.commons.configuration.ValidatedCustomConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=org.justing.commons.configuration.ValidatedCustomConfiguration,\
+  org.justing.commons.configuration.ValidatedCustomProperties
