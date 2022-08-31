@@ -1,7 +1,10 @@
 package org.justing.commons.util;
 
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import org.junit.Test;
+import org.justing.commons.util.jackson.ArgConstructorModelDeserializer;
 import org.justing.commons.util.model.*;
 
 import java.lang.reflect.Type;
@@ -52,5 +55,25 @@ public class JacksonUtilTest {
         String value = "[{\"phone\":\"18942275959\",\"name\":\"谢女士\"},{\"phone\":\"13426559549\",\"name\":\"黎女士\"}]";
         AppConfigResp.CustomerInfo[] array = JacksonUtil.stringToArray(value, AppConfigResp.CustomerInfo.class);
         System.out.println(array);
+    }
+
+    @Test
+    public void deserializeArgConstructor1(){
+        ArgConstructorModel argConstructorModel = new ArgConstructorModel(1L, "liu");
+        String json = JacksonUtil.objectToString(argConstructorModel);
+        JacksonUtil.getObjectMapper().enable(JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES).addMixIn(ArgConstructorModel.class, ArgConstructorModelMixIn.class);
+        ArgConstructorModel target = JacksonUtil.stringToObject(json, ArgConstructorModel.class);
+        System.out.println(target);
+    }
+
+    @Test
+    public void deserializeArgConstructor2(){
+        ArgConstructorModel argConstructorModel = new ArgConstructorModel(1L, "liu");
+        String json = JacksonUtil.objectToString(argConstructorModel);
+        SimpleModule simpleModule = new SimpleModule();
+        simpleModule.addDeserializer(ArgConstructorModel.class, new ArgConstructorModelDeserializer());
+        JacksonUtil.getObjectMapper().enable(JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES).registerModule(simpleModule);
+        ArgConstructorModel target = JacksonUtil.stringToObject(json, ArgConstructorModel.class);
+        System.out.println(target);
     }
 }
