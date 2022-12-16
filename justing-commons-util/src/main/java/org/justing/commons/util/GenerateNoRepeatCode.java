@@ -22,7 +22,7 @@ public class GenerateNoRepeatCode {
 	 * 原来是生成8位的算法，后面加上了8位的年月日时分秒，构成40位的新UUID，可以生成10位的随机码
 	 */
 	public static String generateShortUuid() {
-		StringBuffer shortBuffer = new StringBuffer();
+		StringBuilder shortBuffer = new StringBuilder();
 		String uuid = UUID.randomUUID().toString().replace("-", "");
 		String newUUID = uuid + getToday();
 		for (int i = 0; i < 10; i++) {
