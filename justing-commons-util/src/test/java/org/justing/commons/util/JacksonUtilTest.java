@@ -16,6 +16,22 @@ import static org.junit.Assert.*;
 public class JacksonUtilTest {
 
     @Test
+    public void objectToString(){
+        ExtendHashMap extendHashMap = new ExtendHashMap();
+        extendHashMap.setA("a");
+        extendHashMap.setB("b");
+        extendHashMap.put("c", "c");
+        String s = JacksonUtil.objectToString(extendHashMap);
+        System.out.println(s);
+
+        ContainHashMap containHashMap = new ContainHashMap();
+        containHashMap.setA("a");
+        containHashMap.getAdditional().put("b", "b");
+        containHashMap.setNestedObject(new ContainHashMap.NestedObject("k", "g"));
+        System.out.println(JacksonUtil.objectToString(containHashMap));
+    }
+
+    @Test
     public void stringToObject() {
         CopySource copySource = new CopySource();
         copySource.setName("a");

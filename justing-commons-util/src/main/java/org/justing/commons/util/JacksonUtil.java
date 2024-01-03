@@ -3,10 +3,7 @@ package org.justing.commons.util;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.type.ArrayType;
 import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.MapType;
@@ -121,6 +118,24 @@ public class JacksonUtil {
         CollectionType collectionType = objectMapper.getTypeFactory().constructCollectionType(ArrayList.class, clazz);
         try {
             return objectMapper.readValue(json, collectionType);
+        } catch (JsonProcessingException e) {
+            throw new CommonException(CommonCodeEnum.JSON_TO_LIST_ERROR, e);
+        }
+    }
+
+    public static <T> List<List<T>> stringToListInList(String text, Class<T> clazz) {
+        try {
+            JavaType innerType = objectMapper.getTypeFactory().constructParametricType(List.class, clazz);
+            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, innerType));
+        } catch (JsonProcessingException e) {
+            throw new CommonException(CommonCodeEnum.JSON_TO_LIST_ERROR, e);
+        }
+    }
+
+    public static <T, C> List<Map<T, C>> stringToMapInList(String text, Class<T> clazz1, Class<C> clazz2) {
+        try {
+            JavaType innerType = objectMapper.getTypeFactory().constructParametricType(Map.class, clazz1, clazz2);
+            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, innerType));
         } catch (JsonProcessingException e) {
             throw new CommonException(CommonCodeEnum.JSON_TO_LIST_ERROR, e);
         }
