@@ -28,7 +28,7 @@ public class DateRangeValidator implements ConstraintValidator<DateRange, Date> 
             throw new ConstraintDeclarationException(e);
         }
         if (null == min && null == max) {
-            throw new ConstraintDeclarationException("");
+            throw new ConstraintDeclarationException("The DateRange annotation must have the value of either min or max");
         }
     }
 

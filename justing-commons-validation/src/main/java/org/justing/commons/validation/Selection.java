@@ -28,7 +28,7 @@ public @interface Selection {
      * 枚举类型的选项，跟字符串类型可以一起合并使用
      * @return
      */
-    Class<?>[] enumOptions() default {};
+    Class<? extends SelectionEnum>[] enumOptions() default {};
 
     /**
      * 分隔符
