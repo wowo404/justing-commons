@@ -49,8 +49,9 @@ public enum CommonCodeEnum implements CodeEnum {
     INVALID_INTERFACE("000402", "接口尚未实现"),
     MESSAGE_TYPE_ERROR("000403", "消息类型错误"),
     UNAUTHORIZED_ERROR("000404", "无操作权限"),
-    REQUEST_LONG("000405", "请求时间失效"),
-    REQUEST_REPEAT("000406", "请勿重复提交请求"),
+    REQUEST_TOO_LONG("000405", "请求时间失效"),
+    REQUEST_REPEATED("000406", "请勿重复提交请求"),
+    ERROR_RETURN_TYPE("000407", "错误的接口实现：返回类型错误"),
 
     //-------登录、账户、权限相关-----
     LOGIN_SUCCESS("000500", "登录成功"),
