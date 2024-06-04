@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  */
 public class ContactValidator implements ConstraintValidator<Contact, String> {
 
-	private String DEFAULT_MOBILE_PREFIX = "13|14|15|16|17|18|19";
+	private static String DEFAULT_MOBILE_PREFIX = "13|14|15|16|17|18|19";
 	private String mobilePrefix;
 	private Contact.ContactType contactType;
 	private boolean allowMultiple;
