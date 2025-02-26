@@ -2,14 +2,20 @@ package org.justing.commons.util;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.Test;
 import org.justing.commons.util.jackson.ArgConstructorModelDeserializer;
 import org.justing.commons.util.model.*;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -91,5 +97,24 @@ public class JacksonUtilTest {
         JacksonUtil.getObjectMapper().enable(JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES).registerModule(simpleModule);
         ArgConstructorModel target = JacksonUtil.stringToObject(json, ArgConstructorModel.class);
         System.out.println(target);
+    }
+
+    @Test
+    public void testStringToJsonNode() {
+        String json = "[{\"id\":1,\"name\":\"liu\"}]";
+        ArrayNode arrayNode = (ArrayNode) JacksonUtil.stringToJsonNode(json);
+        System.out.println(arrayNode.isArray());
+        System.out.println(arrayNode);
+        for (JsonNode node : arrayNode) {
+            ObjectNode objectNode = (ObjectNode) node;
+            for (Iterator<Map.Entry<String, JsonNode>> it = node.fields(); it.hasNext(); ) {
+                Map.Entry<String, JsonNode> entry = it.next();
+                System.out.println(entry.getKey() + " - " + entry.getValue());
+                ObjectNode valueNode = new ObjectNode(new JsonNodeFactory(false));
+                valueNode.putPOJO(entry.getKey(), entry.getValue() + "go");
+                objectNode.setAll(valueNode);
+            }
+            System.out.println(objectNode);
+        }
     }
 }

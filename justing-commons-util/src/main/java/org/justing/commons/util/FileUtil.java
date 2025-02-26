@@ -164,4 +164,12 @@ public class FileUtil {
         }
     }
 
+    /**
+     * 判断是否绝对路径
+     * @param path 路径
+     */
+    public static boolean isAbsolutePath(String path){
+        return false;
+    }
+
 }
