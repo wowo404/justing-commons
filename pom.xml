@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
-    	<module>justing-commons-util</module>
+        <module>justing-commons-util</module>
         <module>justing-commons-web</module>
         <module>justing-commons-validation</module>
         <module>justing-commons-model</module>
@@ -24,7 +24,7 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <junit.version>4.13.2</junit.version>
-        <lombok.version>1.16.20</lombok.version>
+        <lombok.version>1.18.36</lombok.version>
         <arquillian.version>1.8.0.Final</arquillian.version>
         <hibernate.validator.version>6.0.10.Final</hibernate.validator.version>
         <aspectjweaver.version>1.9.9.1</aspectjweaver.version>
