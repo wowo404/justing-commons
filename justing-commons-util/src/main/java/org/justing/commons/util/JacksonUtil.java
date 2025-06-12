@@ -7,6 +7,9 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.type.ArrayType;
 import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.MapType;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.justing.commons.enums.CommonCodeEnum;
 import org.justing.commons.exception.CommonException;
 
@@ -19,8 +22,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class JacksonUtil {
 
+    @Getter
     private static ObjectMapper objectMapper = new ObjectMapper();
 
     static {
@@ -42,11 +47,11 @@ public class JacksonUtil {
         objectMapper.enable(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT);
     }
 
-    private JacksonUtil() {
-    }
-
-    public static ObjectMapper getObjectMapper() {
-        return objectMapper;
+    /**
+     * 此方法主要用在通过spring获取到ObjectMapper实例，然后替换当前的ObjectMapper实例
+     */
+    public static void setObjectMapper(ObjectMapper objectMapper) {
+        JacksonUtil.objectMapper = objectMapper;
     }
 
     public static <T> String objectToString(T obj) {
