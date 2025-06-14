@@ -24,6 +24,7 @@ public final class DateFormatUtil {
 
     public static Date parse(String date, String pattern) {
         SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        sdf.setLenient(false);
         try {
             return sdf.parse(date);
         } catch (ParseException e) {
@@ -101,14 +102,12 @@ public final class DateFormatUtil {
     }
 
     public static String joinIntToStringDate(int year, int month, int day, int hour, int minute, int second) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(year);
-        sb.append(month < 10 ? "0" + month : month);
-        sb.append(day < 10 ? "0" + day : day);
-        sb.append(hour < 10 ? "0" + hour : hour);
-        sb.append(minute < 10 ? "0" + minute : minute);
-        sb.append(second < 10 ? "0" + second : second);
-        return sb.toString();
+        return String.valueOf(year) +
+                (month < 10 ? "0" + month : month) +
+                (day < 10 ? "0" + day : day) +
+                (hour < 10 ? "0" + hour : hour) +
+                (minute < 10 ? "0" + minute : minute) +
+                (second < 10 ? "0" + second : second);
     }
 
 }

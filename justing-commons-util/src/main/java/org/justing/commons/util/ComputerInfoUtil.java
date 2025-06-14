@@ -30,7 +30,6 @@ public class ComputerInfoUtil {
             try {
                 return InetAddress.getLocalHost();
             } catch (UnknownHostException e) {
-                e.printStackTrace();
                 throw new CommonException(GET_LOCAL_IP_ERROR, e);
             }
         } else if (sysType.toLowerCase().startsWith("mac")) {
@@ -53,14 +52,14 @@ public class ComputerInfoUtil {
                 while (addresses.hasMoreElements()) {
                     InetAddress inetAddress = addresses.nextElement();
                     if (inetAddress != null) {
-                        if (inetAddress.isSiteLocalAddress() && !inetAddress.isLoopbackAddress() && !inetAddress.getHostAddress().contains(":") && inetAddress instanceof Inet4Address) {
+                        if (inetAddress.isSiteLocalAddress() && !inetAddress.isLoopbackAddress()
+                                && !inetAddress.getHostAddress().contains(":") && inetAddress instanceof Inet4Address) {
                             return inetAddress;
                         }
                     }
                 }
             }
         } catch (SocketException e) {
-            e.printStackTrace();
             throw new CommonException(GET_LOCAL_IP_ERROR, e);
         }
         throw new CommonException(GET_LOCAL_IP_ERROR);

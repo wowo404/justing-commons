@@ -20,27 +20,30 @@ public final class DateTimeUtil {
         calendar.set(Calendar.HOUR_OF_DAY, 0);
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
         return calendar.getTime();
     }
 
     /**
-     * 得到本月最后一天
+     * 得到本月最后一天，时分秒及毫秒为23:59:59 999
      */
     public static Date getLastDayOfMonth(Date date) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH) + 1);
         calendar.set(Calendar.DAY_OF_MONTH, 1);
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.HOUR_OF_DAY, 23);
+        calendar.set(Calendar.MINUTE, 59);
+        calendar.set(Calendar.SECOND, 59);
+        calendar.set(Calendar.MILLISECOND, 999);
+        calendar.add(Calendar.DAY_OF_MONTH, -1);//减1天
         return calendar.getTime();
     }
 
     /**
      * 将date的时分秒微秒变为0
      */
-    public static Date getBeginningOfTheDay(Date date) {
+    public static Date getBeginningOfDay(Date date) {
         Calendar c = Calendar.getInstance();
         c.setTime(date);
         c.set(Calendar.HOUR_OF_DAY, 0);
@@ -53,7 +56,7 @@ public final class DateTimeUtil {
     /**
      * 得到某个时间当天的最后时间 （时分秒为 23:59:59形式)
      */
-    public static Date getEndOfTheDay(Date date) {
+    public static Date getEndOfDay(Date date) {
         Calendar c = Calendar.getInstance();
         c.setTime(date);
         c.set(Calendar.HOUR_OF_DAY, 23);
@@ -132,69 +135,69 @@ public final class DateTimeUtil {
         return calendar.getTime();
     }
 
-    public static Date addYears(Date date, Integer years) {
+    public static Date addYears(Date date, int years) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.YEAR, years);
         return calendar.getTime();
     }
 
-    public static Date addMonths(Date date, Integer months) {
+    public static Date addMonths(Date date, int months) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.MONTH, months);
         return calendar.getTime();
     }
 
-    public static Date addWeeks(Date date, Integer weeks) {
+    public static Date addWeeks(Date date, int weeks) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.WEEK_OF_YEAR, weeks);
         return calendar.getTime();
     }
 
-    public static Date addDays(Date date, Integer days) {
+    public static Date addDays(Date date, int days) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.DAY_OF_MONTH, days);
         return calendar.getTime();
     }
 
-    public static Date addHours(Date date, Integer hours) {
+    public static Date addHours(Date date, int hours) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.HOUR_OF_DAY, hours);
         return calendar.getTime();
     }
 
-    public static Date addMinutes(Date date, Integer minutes) {
+    public static Date addMinutes(Date date, int minutes) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.MINUTE, minutes);
         return calendar.getTime();
     }
 
-    public static Date addSeconds(Date date, Integer seconds) {
+    public static Date addSeconds(Date date, int seconds) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.SECOND, seconds);
         return calendar.getTime();
     }
 
-    public static Date addMilliseconds(Date date, Long milliseconds) {
-        if (milliseconds.compareTo(new Integer(Integer.MAX_VALUE).longValue()) > 0) {
-            Date newDate = addMilliseconds(date, Integer.MAX_VALUE);
+    public static Date addMilliseconds(Date date, long milliseconds) {
+        if (milliseconds > Integer.MAX_VALUE) {
+            Date newDate = addMillisecondsInt(date, Integer.MAX_VALUE);
             milliseconds = milliseconds - Integer.MAX_VALUE;
             return addMilliseconds(newDate, milliseconds);
-        } else if (milliseconds.compareTo(new Integer(Integer.MIN_VALUE).longValue()) < 0) {
-            Date newDate = addMilliseconds(date, Integer.MIN_VALUE);
+        } else if (milliseconds < Integer.MIN_VALUE) {
+            Date newDate = addMillisecondsInt(date, Integer.MIN_VALUE);
             milliseconds = milliseconds - Integer.MIN_VALUE;
             return addMilliseconds(newDate, milliseconds);
         }
-        return addMilliseconds(date, milliseconds.intValue());
+        return addMillisecondsInt(date, (int) milliseconds);
     }
 
-    private static Date addMilliseconds(Date date, Integer milliseconds) {
+    public static Date addMillisecondsInt(Date date, int milliseconds) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.MILLISECOND, milliseconds);
@@ -206,7 +209,6 @@ public final class DateTimeUtil {
      *
      * @param start 起始时间
      * @param end   结束时间
-     * @return
      */
     public static int intervalByDays(Date start, Date end) {
         long intervalMills = end.getTime() - start.getTime();
@@ -218,7 +220,6 @@ public final class DateTimeUtil {
      *
      * @param start 起始时间
      * @param end   结束时间
-     * @return
      */
     public static long intervalByMilliseconds(Date start, Date end) {
         return end.getTime() - start.getTime();

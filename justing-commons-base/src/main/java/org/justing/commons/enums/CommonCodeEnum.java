@@ -15,6 +15,7 @@ public enum CommonCodeEnum implements CodeEnum {
     SYSTEM_ERROR("000001", "操作失败"),
     SERVER_ERROR("000002", "服务器错误，请稍后再试！"),
     SESSION_INVALID("000003", "会话失效,请重新登录!"),
+    NEVER_HAPPEN("000004", "不会触及的异常，只用在代码中做辅助"),
     UNKNOWN_RESULT("000100", "操作结果未知"),
     OTHER_ERROR("000102", "其它错误"),
     BIZ_ERROR("000103", "业务错误"),
@@ -95,8 +96,11 @@ public enum CommonCodeEnum implements CodeEnum {
     JSON_TO_JSON_NODE_ERROR("000805", "json转JsonNode错误"),
     JSON_NODE_TO_OBJECT_ERROR("000806", "jsonNode转对象错误"),
     JSON_TO_ARRAY_ERROR("000807", "json转Array错误"),
-    JSON_INPUT_STREAM_TO_OBJECT_ERROR("000808","json字节流转对象错误"),
-    OBJECT_TO_JSON_OUTPUT_STREAM_ERROR("000809","对象转json字节流错误"),
+    JSON_INPUT_STREAM_TO_OBJECT_ERROR("000808", "json字节流转对象错误"),
+    OBJECT_TO_JSON_OUTPUT_STREAM_ERROR("000809", "对象转json字节流错误"),
+
+    //-------身份证相关---------
+    INVALID_ID_CARD_15("000900", "无效的15位身份证号：%s"),
     ;
 
     public String code;
